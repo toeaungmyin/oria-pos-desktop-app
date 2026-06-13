@@ -1,0 +1,11 @@
+node_modules
+dist
+out
+.DS_Store
+.eslintcache
+*.log*
+.env
+prisma/dev.db
+prisma/dev.db-journal
+
+/generated/prisma

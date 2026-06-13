@@ -1,0 +1,10 @@
+[
+  {
+    "type": "sqlite",
+    "path": "/Users/toeaungmyin/Personal/Projects/mobile-pos-desktop-app/dev.db"
+  },
+  {
+    "type": "sqlite",
+    "path": "/Users/toeaungmyin/Personal/Projects/mobile-pos-desktop-app/prisma/dev.db"
+  }
+]

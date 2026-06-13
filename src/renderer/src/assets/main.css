@@ -1,0 +1,287 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn/tailwind.css';
+@import '@fontsource-variable/inter';
+
+@custom-variant dark (&:is(.dark *));
+
+/* ============================================================================
+   FLUENT 2 (WINDOWS 11) THEME BRIDGE
+   Maps the application design tokens into the shadcn/ui + Tailwind theme so
+   every component reads from the same Fluent token set. Never hardcode colors
+   in components: use these utilities (bg-primary, text-success, border-border…)
+   ========================================================================== */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+
+  /* Semantic status tokens */
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+
+  /* Fluent surfaces / materials */
+  --color-surface: var(--surface);
+  --color-surface-foreground: var(--surface-foreground);
+  --color-surface-overlay: var(--surface-overlay);
+
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Fluent geometry: 4px controls, 8px cards/overlays */
+  --radius-sm: 0.125rem; /* 2px  */
+  --radius-md: 0.25rem; /* 4px  - standard controls (buttons, inputs) */
+  --radius-lg: 0.5rem; /* 8px  - cards, dialogs, popovers */
+  --radius-xl: 0.75rem; /* 12px - large surfaces */
+  --radius-2xl: 1rem; /* 16px */
+  --radius-3xl: 1.25rem; /* 20px */
+  --radius-4xl: 1.5rem; /* 24px - pills */
+
+  /* Fluent elevation */
+  --shadow-fluent-rest: var(--elevation-rest);
+  --shadow-fluent-card: var(--elevation-card);
+  --shadow-fluent-flyout: var(--elevation-flyout);
+  --shadow-fluent-dialog: var(--elevation-dialog);
+
+  /* Fluent motion easings */
+  --ease-fluent: cubic-bezier(0, 0, 0, 1);
+  --ease-fluent-exit: cubic-bezier(1, 0, 1, 1);
+
+  --font-heading: var(--font-sans);
+  --font-sans: 'Segoe UI Variable', 'Segoe UI', 'Inter Variable', system-ui, sans-serif;
+}
+
+/* ----------------------------------------------------------------------------
+   LIGHT THEME (Windows 11 light)
+   -------------------------------------------------------------------------- */
+:root {
+  --radius: 0.5rem;
+
+  /* Mica base window surface vs. white content layer */
+  --background: #f3f3f3;
+  --foreground: #1b1b1b;
+
+  --card: #ffffff;
+  --card-foreground: #1b1b1b;
+  --popover: #fbfbfb;
+  --popover-foreground: #1b1b1b;
+
+  --primary: #005a9e;
+  --primary-foreground: #ffffff;
+  --secondary: #f5f5f5;
+  --secondary-foreground: #1b1b1b;
+  --muted: #ededed;
+  --muted-foreground: #5f5f5f;
+  --accent: #e8e8e8;
+  --accent-foreground: #1b1b1b;
+
+  --destructive: #c42b1c;
+  --destructive-foreground: #ffffff;
+  --success: #0f7b0f;
+  --success-foreground: #ffffff;
+  --warning: #9d5d00;
+  --warning-foreground: #ffffff;
+  --info: #005a9e;
+  --info-foreground: #ffffff;
+
+  --surface: #ffffff;
+  --surface-foreground: #1b1b1b;
+  --surface-overlay: rgba(252, 252, 252, 0.85);
+
+  --border: rgba(0, 0, 0, 0.0803);
+  --input: rgba(0, 0, 0, 0.16);
+  --ring: #005a9e;
+
+  --chart-1: #005a9e;
+  --chart-2: #0078d4;
+  --chart-3: #2899f5;
+  --chart-4: #57a9eb;
+  --chart-5: #8cb8e8;
+
+  /* Mica Alt sidebar (slightly isolated from the root window) */
+  --sidebar: #eaeaea;
+  --sidebar-foreground: #1b1b1b;
+  --sidebar-primary: #005a9e;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #dcdcdc;
+  --sidebar-accent-foreground: #1b1b1b;
+  --sidebar-border: rgba(0, 0, 0, 0.08);
+  --sidebar-ring: #005a9e;
+
+  --elevation-rest: 0 1px 2px rgba(0, 0, 0, 0.0485);
+  --elevation-card: 0 2px 4px rgba(0, 0, 0, 0.06);
+  --elevation-flyout: 0 8px 16px rgba(0, 0, 0, 0.14);
+  --elevation-dialog: 0 32px 64px rgba(0, 0, 0, 0.24);
+}
+
+/* ----------------------------------------------------------------------------
+   DARK THEME (Windows 11 dark)
+   -------------------------------------------------------------------------- */
+.dark {
+  --background: #202020;
+  --foreground: #fbfbfb;
+
+  --card: #2b2b2b;
+  --card-foreground: #fbfbfb;
+  --popover: #2c2c2c;
+  --popover-foreground: #fbfbfb;
+
+  --primary: #60cdff;
+  --primary-foreground: #00243d;
+  --secondary: #2f2f2f;
+  --secondary-foreground: #fbfbfb;
+  --muted: #2a2a2a;
+  --muted-foreground: #a0a0a0;
+  --accent: #323232;
+  --accent-foreground: #fbfbfb;
+
+  --destructive: #ff99a4;
+  --destructive-foreground: #3b0d10;
+  --success: #6ccb5a;
+  --success-foreground: #06250a;
+  --warning: #fcb700;
+  --warning-foreground: #3a2900;
+  --info: #60cdff;
+  --info-foreground: #00243d;
+
+  --surface: #2b2b2b;
+  --surface-foreground: #fbfbfb;
+  --surface-overlay: rgba(44, 44, 44, 0.85);
+
+  --border: rgba(255, 255, 255, 0.0837);
+  --input: rgba(255, 255, 255, 0.12);
+  --ring: #60cdff;
+
+  --chart-1: #60cdff;
+  --chart-2: #4cc2ff;
+  --chart-3: #3aa0e0;
+  --chart-4: #2f7fc0;
+  --chart-5: #2563a0;
+
+  --sidebar: #1c1c1c;
+  --sidebar-foreground: #fbfbfb;
+  --sidebar-primary: #60cdff;
+  --sidebar-primary-foreground: #00243d;
+  --sidebar-accent: #2d2d2d;
+  --sidebar-accent-foreground: #fbfbfb;
+  --sidebar-border: rgba(255, 255, 255, 0.08);
+  --sidebar-ring: #60cdff;
+
+  --elevation-rest: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --elevation-card: 0 2px 4px rgba(0, 0, 0, 0.45);
+  --elevation-flyout: 0 8px 16px rgba(0, 0, 0, 0.5);
+  --elevation-dialog: 0 32px 64px rgba(0, 0, 0, 0.6);
+}
+
+/* ----------------------------------------------------------------------------
+   FLUENT TYPOGRAPHY SCALE (ramp from the design system spec)
+   -------------------------------------------------------------------------- */
+@layer components {
+  .text-caption {
+    font-size: 12px;
+    line-height: 16px;
+    font-weight: 400;
+  }
+  .text-body {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 400;
+  }
+  .text-body-strong {
+    font-size: 14px;
+    line-height: 20px;
+    font-weight: 600;
+  }
+  .text-subtitle {
+    font-size: 20px;
+    line-height: 28px;
+    font-weight: 600;
+  }
+  .text-title {
+    font-size: 28px;
+    line-height: 36px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  .text-display {
+    font-size: 68px;
+    line-height: 92px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  /* Fluent materials & elevation surfaces */
+  .fluent-mica {
+    background-color: var(--background);
+  }
+  .fluent-mica-alt {
+    background-color: var(--sidebar);
+  }
+  .fluent-acrylic {
+    background-color: var(--surface-overlay);
+    backdrop-filter: blur(30px) saturate(125%);
+    -webkit-backdrop-filter: blur(30px) saturate(125%);
+  }
+  .fluent-card-rest {
+    background-color: var(--card);
+    border: 1px solid var(--border);
+    box-shadow: var(--elevation-rest);
+  }
+  .fluent-flyout {
+    background-color: var(--popover);
+    border: 1px solid var(--border);
+    box-shadow: var(--elevation-flyout);
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground font-sans;
+    font-size: 14px;
+    line-height: 20px;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  html {
+    @apply font-sans;
+  }
+}
