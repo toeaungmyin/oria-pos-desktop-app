@@ -114,6 +114,31 @@ function createUserColumns({ onUserRemoved }: CreateUserColumnsOptions): ColumnD
       }
     },
     {
+      id: 'role',
+      accessorFn: (row) => row.roles.join(', '),
+      enableSorting: false,
+      header: ({ column }) => <DataTableColumnHeader column={column} title="Role" />,
+      cell: ({ row }) => {
+        const user = row.original
+        if (!user.roles || user.roles.length === 0) {
+          return <span className="text-caption text-muted-foreground">—</span>
+        }
+
+        return (
+          <div className="flex flex-wrap gap-1">
+            {user.roles.map((role) => (
+              <span
+                key={role}
+                className="inline-flex items-center rounded bg-secondary px-1.5 py-0.5 text-[11px] font-medium text-secondary-foreground capitalize"
+              >
+                {role.replace('-', ' ')}
+              </span>
+            ))}
+          </div>
+        )
+      }
+    },
+    {
       accessorKey: 'created_at',
       header: ({ column }) => <DataTableColumnHeader column={column} title="Created at" />,
       cell: ({ row }) => (

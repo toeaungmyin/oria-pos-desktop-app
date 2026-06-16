@@ -1,4 +1,5 @@
 export * from './actions'
 export * from './columns'
+export * from './edit-form'
 export * from './form'
 export * from './table'

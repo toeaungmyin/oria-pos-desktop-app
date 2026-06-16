@@ -30,6 +30,8 @@ export type AuthUserRecord = {
   created_at: Date
   deleted_at: Date | null
   roles: UserRoleRecord[]
+  mfa_enabled: boolean
+  mfa_secret: string | null
 }
 
 /**
@@ -48,7 +50,9 @@ export class AuthenticatedUser {
     public readonly last_login_at: Date | null,
     public readonly created_at: Date,
     public readonly roles: string[],
-    public readonly permissions: string[]
+    public readonly permissions: string[],
+    public readonly mfaEnabled: boolean,
+    public readonly mfaSecret: string | null
   ) {}
 
   static fromRecord(record: AuthUserRecord): AuthenticatedUser {
@@ -79,7 +83,9 @@ export class AuthenticatedUser {
       record.last_login_at,
       record.created_at,
       roleNames,
-      permissionNames
+      permissionNames,
+      record.mfa_enabled,
+      record.mfa_secret
     )
   }
 
@@ -93,7 +99,8 @@ export class AuthenticatedUser {
       roles: this.roles,
       permissions: this.permissions,
       last_login_at: this.last_login_at?.toISOString() ?? null,
-      created_at: this.created_at.toISOString()
+      created_at: this.created_at.toISOString(),
+      mfa_enabled: this.mfaEnabled
     }
   }
 }

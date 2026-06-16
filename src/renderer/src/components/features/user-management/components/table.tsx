@@ -8,18 +8,44 @@ import { DataTable } from '@/components/ui/data-table'
 import { Skeleton } from '@/components/ui/skeleton'
 import { EmptyState } from '@renderer/components/features/design/empty-state'
 
-import { useUsers } from '../hooks'
+import type { SortingState } from '@tanstack/react-table'
+import type { UserDTO } from '@shared/user/types'
+
 import { createUserColumns } from './columns'
 
-function UsersTable(): React.ReactNode {
-  const { users, error, isLoading, refresh } = useUsers()
+type UsersTableProps = {
+  users: UserDTO[]
+  isLoading: boolean
+  error: string | null
+  searchQuery?: string
+  onSearchQueryChange?: (value: string) => void
+  sorting: SortingState
+  onSortingChange: React.Dispatch<React.SetStateAction<SortingState>>
+  pagination: { pageIndex: number; pageSize: number }
+  onPaginationChange: React.Dispatch<React.SetStateAction<{ pageIndex: number; pageSize: number }>>
+  total: number
+  onChanged: () => void
+}
 
+function UsersTable({
+  users,
+  isLoading,
+  error,
+  searchQuery,
+  onSearchQueryChange,
+  sorting,
+  onSortingChange,
+  pagination,
+  onPaginationChange,
+  total,
+  onChanged
+}: UsersTableProps): React.ReactNode {
   const columns = React.useMemo(
-    () => createUserColumns({ onUserRemoved: () => void refresh() }),
-    [refresh]
+    () => createUserColumns({ onUserRemoved: onChanged }),
+    [onChanged]
   )
 
-  if (isLoading) {
+  if (isLoading && users.length === 0) {
     return (
       <div className="space-y-4">
         <Skeleton className="h-9 max-w-sm rounded-md" />
@@ -46,7 +72,7 @@ function UsersTable(): React.ReactNode {
         <AlertTitle>Unable to load users</AlertTitle>
         <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <span>{error}</span>
-          <Button variant="outline" size="sm" onClick={() => void refresh()}>
+          <Button variant="outline" size="sm" onClick={onChanged}>
             <LoaderCircle className={isLoading ? 'animate-spin' : undefined} />
             Try again
           </Button>
@@ -61,6 +87,14 @@ function UsersTable(): React.ReactNode {
       data={users}
       enableSearch
       searchPlaceholder="Search users"
+      searchQuery={searchQuery}
+      onSearchQueryChange={onSearchQueryChange}
+      isLoading={isLoading}
+      sorting={sorting}
+      onSortingChange={onSortingChange}
+      pagination={pagination}
+      onPaginationChange={onPaginationChange}
+      pageCount={Math.ceil(total / pagination.pageSize)}
       emptyMessage="No users match your search."
       emptyContent={
         <EmptyState

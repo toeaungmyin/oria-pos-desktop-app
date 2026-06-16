@@ -1,47 +1,37 @@
-import { DatabaseEngine } from '../../core/DatabaseEngine'
+import type { PrismaClient } from '../../../../generated/prisma/client'
+import { readSeedJson } from '../../core/utils/resource-loader'
 
 export type SeedPermissionDefinition = {
   name: string
   description: string
 }
 
-/** Default capability definitions seeded on first boot. */
-export const SEED_PERMISSIONS: SeedPermissionDefinition[] = [
-  { name: 'user.index', description: 'View the user roster.' },
-  { name: 'user.create', description: 'Create new user accounts.' },
-  { name: 'user.update', description: 'Update existing user accounts.' },
-  { name: 'user.delete', description: 'Remove user accounts.' },
-  { name: 'role.index', description: 'View roles and their permissions.' },
-  { name: 'role.create', description: 'Create new roles.' },
-  { name: 'role.update', description: 'Update roles and permission assignments.' },
-  { name: 'role.delete', description: 'Remove roles.' },
-  { name: 'permission.index', description: 'View permission definitions.' },
-  { name: 'permission.create', description: 'Create new permissions.' },
-  { name: 'permission.update', description: 'Update permission definitions.' },
-  { name: 'permission.delete', description: 'Remove permissions.' }
-]
-
 /**
- * Idempotently provisions default permissions. Returns a name → id map for
- * downstream role seeding. Safe to run on every boot.
+ * Idempotently provisions default permissions from `resources/seed-data/permissions.data.json`.
+ * All upserts are grouped into a single Prisma transaction for atomicity.
+ *
+ * @param prisma - The active Prisma client passed down from the seed orchestrator.
+ * @returns       A `name → id` map consumed by the role seeder.
  */
-export async function seedPermissions(): Promise<Map<string, string>> {
-  const client = DatabaseEngine.getInstance().getClient()
-  const permissionIdsByName = new Map<string, string>()
+export async function seedPermissions(prisma: PrismaClient): Promise<Map<string, string>> {
+  const definitions = readSeedJson<SeedPermissionDefinition[]>(
+    'seed-data/permissions.data.json'
+  )
 
-  for (const definition of SEED_PERMISSIONS) {
-    const record = await client.permission.upsert({
-      where: { name: definition.name },
-      update: { description: definition.description, deleted_at: null },
-      create: {
-        name: definition.name,
-        description: definition.description
-      }
-    })
+  const records = await prisma.$transaction(
+    definitions.map((def) =>
+      prisma.permission.upsert({
+        where: { name: def.name },
+        update: { description: def.description, deleted_at: null },
+        create: { name: def.name, description: def.description }
+      })
+    )
+  )
 
-    permissionIdsByName.set(record.name, record.id)
-  }
+  const permissionIdsByName = new Map<string, string>(
+    records.map((record) => [record.name, record.id])
+  )
 
-  console.info(`[seed] Ensured ${SEED_PERMISSIONS.length} permissions.`)
+  console.info(`[seed] Ensured ${definitions.length} permissions.`)
   return permissionIdsByName
 }

@@ -17,7 +17,7 @@ export type SettingModule = {
   description: string
   icon: LucideIcon
   category: SettingModuleCategory
-  to?: '/user-management' | '/roles-permissions'
+  to?: '/user-management' | '/roles-permissions' | '/settings/security'
   enabled: boolean
   badge?: string
 }
@@ -69,11 +69,11 @@ export const SETTING_MODULES: SettingModule[] = [
   {
     id: 'security',
     title: 'Security',
-    description: 'Session policies, password rules, and authentication settings.',
+    description: 'Change your account password and enroll in Multi-Factor Authentication (MFA).',
     icon: Shield,
     category: 'security',
-    enabled: false,
-    badge: 'Coming soon'
+    to: '/settings/security',
+    enabled: true
   },
   {
     id: 'store-profile',

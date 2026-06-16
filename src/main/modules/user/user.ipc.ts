@@ -9,6 +9,7 @@ import {
   type UpdateUserPayload,
   type UpdateUserResponse,
   type UserDeleteResponse,
+  type UserIndexPayload,
   type UserIndexResponse,
   type UserShowPayload,
   type UserShowResponse
@@ -49,14 +50,17 @@ function toFailure(error: unknown, fallbackMessage: string) {
 
 /** Registers IPC transport handlers for the user module. */
 export function registerUserIpc(userService: UserService): void {
-  ipcMain.handle(USER_IPC_CHANNELS.INDEX, async (): Promise<UserIndexResponse> => {
-    try {
-      const users = await userService.index()
-      return { success: true, data: users }
-    } catch (error) {
-      return toFailure(error, 'An unexpected error occurred while loading users.')
+  ipcMain.handle(
+    USER_IPC_CHANNELS.INDEX,
+    async (_event, payload?: UserIndexPayload): Promise<UserIndexResponse> => {
+      try {
+        const users = await userService.index(payload)
+        return { success: true, data: users }
+      } catch (error) {
+        return toFailure(error, 'An unexpected error occurred while loading users.')
+      }
     }
-  })
+  )
 
   ipcMain.handle(
     USER_IPC_CHANNELS.SHOW,

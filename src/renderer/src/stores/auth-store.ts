@@ -13,7 +13,10 @@ const TOKEN_STORAGE_KEY = 'pos.auth.token'
  */
 export type AuthStatus = 'idle' | 'loading' | 'authenticated' | 'unauthenticated'
 
-export type LoginResult = { success: true } | { success: false; error: string }
+export type LoginResult =
+  | { success: true; mfaRequired: false }
+  | { success: true; mfaRequired: true; userId: string }
+  | { success: false; error: string }
 
 type AuthState = {
   status: AuthStatus
@@ -23,6 +26,7 @@ type AuthState = {
   /** Validates any persisted token. Safe to call repeatedly; runs once per app load. */
   bootstrap: () => Promise<void>
   login: (values: LoginFormValues) => Promise<LoginResult>
+  verifyMfaLogin: (userId: string, code: string) => Promise<LoginResult>
   logout: () => Promise<void>
 }
 
@@ -108,11 +112,25 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     const response = await window.api.auth.login(mapLoginFormToPayload(values))
 
     if (response.success) {
-      set(applySession(response.data))
-      return { success: true }
+      if (response.data.mfa_required) {
+        return { success: true, mfaRequired: true, userId: response.data.userId }
+      }
+      set(applySession(response.data.session))
+      return { success: true, mfaRequired: false }
     }
 
-    return { success: false, error: response.error }
+    return { success: false, error: response.error ?? 'An error occurred during login.' }
+  },
+
+  verifyMfaLogin: async (userId, code) => {
+    const response = await window.api.auth.verifyMfaLogin({ userId, code })
+
+    if (response.success) {
+      set(applySession(response.data))
+      return { success: true, mfaRequired: false }
+    }
+
+    return { success: false, error: response.error ?? 'Verification failed.' }
   },
 
   logout: async () => {

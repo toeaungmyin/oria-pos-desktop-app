@@ -23,6 +23,8 @@ export interface IAuthRepository {
   findActiveByIdentifier(identifier: string): Promise<AuthenticatedUser | null>
   findActiveById(id: string): Promise<AuthenticatedUser | null>
   touchLastLogin(id: string): Promise<void>
+  updatePassword(id: string, passwordHash: string): Promise<void>
+  updateMfa(id: string, secret: string | null, enabled: boolean): Promise<void>
 }
 
 /** Prisma-backed auth repository — the only layer permitted to touch the database. */
@@ -60,6 +62,27 @@ export class PrismaAuthRepository implements IAuthRepository {
       .user.update({
         where: { id },
         data: { last_login_at: new Date() }
+      })
+  }
+
+  async updatePassword(id: string, passwordHash: string): Promise<void> {
+    await DatabaseEngine.getInstance()
+      .getClient()
+      .user.update({
+        where: { id },
+        data: { password: passwordHash }
+      })
+  }
+
+  async updateMfa(id: string, secret: string | null, enabled: boolean): Promise<void> {
+    await DatabaseEngine.getInstance()
+      .getClient()
+      .user.update({
+        where: { id },
+        data: {
+          mfa_secret: secret,
+          mfa_enabled: enabled
+        }
       })
   }
 }

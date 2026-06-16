@@ -1,6 +1,6 @@
 import type { z } from 'zod'
 
-import type { CheckUsernamePayload, StoreUserPayload, UpdateUserPayload, UserDTO } from '@shared/user/types'
+import type { CheckUsernamePayload, StoreUserPayload, UpdateUserPayload, UserDTO, UserIndexPayload, PaginatedUsers } from '@shared/user/types'
 import { hashPassword } from '../../core/password'
 import type { IUserRepository } from './user.repository'
 import { checkUsernameSchema, storeUserSchema, updateUserSchema, userIdSchema } from './user.schemas'
@@ -44,9 +44,15 @@ export class PhoneAlreadyExistsError extends Error {
 export class UserService {
   constructor(private readonly userRepository: IUserRepository) {}
 
-  async index(): Promise<UserDTO[]> {
-    const users = await this.userRepository.findAll()
-    return users.map((user) => user.toDTO())
+  async index(payload?: UserIndexPayload): Promise<PaginatedUsers> {
+    const { records, total } = await this.userRepository.findAll(payload)
+    const dtos = records.map((user) => user.toDTO())
+    return {
+      users: dtos,
+      total,
+      page: payload?.page ?? 1,
+      pageSize: payload?.pageSize ?? 10
+    }
   }
 
   async show(id: string): Promise<UserDTO> {

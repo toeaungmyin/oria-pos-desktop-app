@@ -11,7 +11,7 @@ import {
   getSortedRowModel,
   useReactTable
 } from '@tanstack/react-table'
-import { Search } from 'lucide-react'
+import { LoaderCircle, Search } from 'lucide-react'
 
 import { cn } from '@/lib/utils'
 import { Input } from '@/components/ui/input'
@@ -33,6 +33,14 @@ type DataTableProps<TData, TValue> = {
   emptyContent?: React.ReactNode
   className?: string
   enableSearch?: boolean
+  searchQuery?: string
+  onSearchQueryChange?: (value: string) => void
+  isLoading?: boolean
+  sorting?: SortingState
+  onSortingChange?: React.Dispatch<React.SetStateAction<SortingState>>
+  pagination?: { pageIndex: number; pageSize: number }
+  onPaginationChange?: React.Dispatch<React.SetStateAction<{ pageIndex: number; pageSize: number }>>
+  pageCount?: number
 }
 
 function DataTable<TData, TValue>({
@@ -42,30 +50,56 @@ function DataTable<TData, TValue>({
   emptyMessage = 'No results.',
   emptyContent,
   className,
-  enableSearch = false
+  enableSearch = false,
+  searchQuery,
+  onSearchQueryChange,
+  isLoading = false,
+  sorting: controlledSorting,
+  onSortingChange: controlledOnSortingChange,
+  pagination: controlledPagination,
+  onPaginationChange: controlledOnPaginationChange,
+  pageCount
 }: DataTableProps<TData, TValue>): React.ReactNode {
-  const [sorting, setSorting] = React.useState<SortingState>([])
+  const [localSorting, setLocalSorting] = React.useState<SortingState>([])
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
   const [columnVisibility, setColumnVisibility] = React.useState<VisibilityState>({})
-  const [globalFilter, setGlobalFilter] = React.useState('')
+  const [localGlobalFilter, setLocalGlobalFilter] = React.useState('')
+  const [localPagination, setLocalPagination] = React.useState({ pageIndex: 0, pageSize: 10 })
+
+  const isControlledSearch = searchQuery !== undefined && onSearchQueryChange !== undefined
+  const globalFilter = isControlledSearch ? searchQuery : localGlobalFilter
+  const setGlobalFilter = isControlledSearch ? onSearchQueryChange : setLocalGlobalFilter
+
+  const isControlledSorting = controlledSorting !== undefined && controlledOnSortingChange !== undefined
+  const sorting = isControlledSorting ? controlledSorting : localSorting
+  const setSorting = isControlledSorting ? controlledOnSortingChange : setLocalSorting
+
+  const isControlledPagination = controlledPagination !== undefined && controlledOnPaginationChange !== undefined
+  const pagination = isControlledPagination ? controlledPagination : localPagination
+  const setPagination = isControlledPagination ? controlledOnPaginationChange : setLocalPagination
 
   const table = useReactTable({
     data,
     columns,
+    pageCount: isControlledPagination ? pageCount : undefined,
+    manualPagination: isControlledPagination,
+    manualSorting: isControlledSorting,
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     onColumnVisibilityChange: setColumnVisibility,
     onGlobalFilterChange: setGlobalFilter,
+    onPaginationChange: setPagination,
     getCoreRowModel: getCoreRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
-    getSortedRowModel: getSortedRowModel(),
+    getSortedRowModel: isControlledSorting ? undefined : getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     globalFilterFn: 'includesString',
     state: {
       sorting,
       columnFilters,
       columnVisibility,
-      globalFilter
+      globalFilter: isControlledSearch ? '' : globalFilter,
+      pagination
     }
   })
 
@@ -75,11 +109,14 @@ function DataTable<TData, TValue>({
         <div className="relative max-w-sm">
           <Search className="absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
           <Input
-            className="pl-9"
+            className="pl-9 pr-9"
             placeholder={searchPlaceholder}
             value={globalFilter}
             onChange={(event) => setGlobalFilter(event.target.value)}
           />
+          {isLoading ? (
+            <LoaderCircle className="absolute top-1/2 right-3 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />
+          ) : null}
         </div>
       ) : null}
 
@@ -101,7 +138,7 @@ function DataTable<TData, TValue>({
               </TableRow>
             ))}
           </TableHeader>
-          <TableBody>
+          <TableBody className={cn(isLoading && 'opacity-50 transition-opacity duration-200')}>
             {table.getRowModel().rows.length ? (
               table.getRowModel().rows.map((row) => (
                 <TableRow key={row.id} data-state={row.getIsSelected() ? 'selected' : undefined}>

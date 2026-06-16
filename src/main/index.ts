@@ -17,6 +17,9 @@ import { RoleService } from './modules/role/role.service'
 import { registerUserIpc } from './modules/user/user.ipc'
 import { PrismaUserRepository } from './modules/user/user.repository'
 import { UserService } from './modules/user/user.service'
+import { registerCategoryIpc } from './modules/category/category.ipc'
+import { PrismaCategoryRepository } from './modules/category/category.repository'
+import { CategoryService } from './modules/category/category.service'
 import { runSeeders } from './seed'
 
 function createWindow(): void {
@@ -57,6 +60,9 @@ async function bootstrapBackend(): Promise<void> {
 
   const userService = new UserService(new PrismaUserRepository())
   registerUserIpc(userService)
+
+  const categoryService = new CategoryService(new PrismaCategoryRepository())
+  registerCategoryIpc(categoryService)
 
   const permissionRepository = new PrismaPermissionRepository()
   const roleService = new RoleService(new PrismaRoleRepository(), permissionRepository)

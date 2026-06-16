@@ -3,16 +3,29 @@ import type {
   LoginResponse,
   LogoutResponse,
   MeResponse,
-  SessionTokenPayload
+  SessionTokenPayload,
+  ChangePasswordPayload,
+  ChangePasswordResponse,
+  GenerateMfaSecretResponse,
+  EnableMfaPayload,
+  EnableMfaResponse,
+  DisableMfaPayload,
+  DisableMfaResponse,
+  VerifyMfaLoginPayload,
+  VerifyMfaLoginResponse
 } from '../auth/types'
 import type {
   CheckUsernamePayload,
   CheckUsernameResponse,
   StoreUserPayload,
   StoreUserResponse,
+  UpdateUserPayload,
+  UpdateUserResponse,
   UserDeleteResponse,
+  UserIndexPayload,
   UserIndexResponse,
-  UserShowPayload
+  UserShowPayload,
+  UserShowResponse
 } from '../user/types'
 import type {
   PermissionDeleteResponse,
@@ -34,6 +47,17 @@ import type {
   UpdateRolePayload,
   UpdateRoleResponse
 } from '../role/types'
+import type {
+  CategoryDeleteResponse,
+  CategoryIndexPayload,
+  CategoryIndexResponse,
+  CategoryShowPayload,
+  CategoryShowResponse,
+  StoreCategoryPayload,
+  StoreCategoryResponse,
+  UpdateCategoryPayload,
+  UpdateCategoryResponse
+} from '../category/types'
 
 /** Typed preload bridge surface exposed via contextBridge. */
 export type PreloadApi = {
@@ -41,10 +65,17 @@ export type PreloadApi = {
     login: (payload: LoginPayload) => Promise<LoginResponse>
     logout: (payload: SessionTokenPayload) => Promise<LogoutResponse>
     me: (payload: SessionTokenPayload) => Promise<MeResponse>
+    verifyMfaLogin: (payload: VerifyMfaLoginPayload) => Promise<VerifyMfaLoginResponse>
+    changePassword: (payload: ChangePasswordPayload) => Promise<ChangePasswordResponse>
+    generateMfaSecret: (payload: SessionTokenPayload) => Promise<GenerateMfaSecretResponse>
+    enableMfa: (payload: EnableMfaPayload) => Promise<EnableMfaResponse>
+    disableMfa: (payload: DisableMfaPayload) => Promise<DisableMfaResponse>
   }
   user: {
-    index: () => Promise<UserIndexResponse>
+    index: (payload?: UserIndexPayload) => Promise<UserIndexResponse>
+    show: (payload: UserShowPayload) => Promise<UserShowResponse>
     store: (payload: StoreUserPayload) => Promise<StoreUserResponse>
+    update: (payload: UpdateUserPayload) => Promise<UpdateUserResponse>
     delete: (payload: UserShowPayload) => Promise<UserDeleteResponse>
     checkUsername: (payload: CheckUsernamePayload) => Promise<CheckUsernameResponse>
   }
@@ -61,5 +92,12 @@ export type PreloadApi = {
     store: (payload: StorePermissionPayload) => Promise<StorePermissionResponse>
     update: (payload: UpdatePermissionPayload) => Promise<UpdatePermissionResponse>
     delete: (payload: PermissionShowPayload) => Promise<PermissionDeleteResponse>
+  }
+  category: {
+    index: (payload?: CategoryIndexPayload) => Promise<CategoryIndexResponse>
+    show: (payload: CategoryShowPayload) => Promise<CategoryShowResponse>
+    store: (payload: StoreCategoryPayload) => Promise<StoreCategoryResponse>
+    update: (payload: UpdateCategoryPayload) => Promise<UpdateCategoryResponse>
+    delete: (payload: CategoryShowPayload) => Promise<CategoryDeleteResponse>
   }
 }

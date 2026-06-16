@@ -5,7 +5,7 @@
 | State               | Zustand              |
 | Business Logic      | Feature Services     |
 | Data Access         | Repository Pattern   |
-| Database            | Drizzle ORM + SQLite |
+| Database            | Prisma ORM + SQLite  |
 | Desktop Integration | Electron IPC         |
 | Storage             | SQLite + Local Files |
 

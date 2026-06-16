@@ -9,24 +9,32 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as DesignRouteImport } from './routes/design'
 import { Route as UserManagementRouteRouteImport } from './routes/user-management/route'
+import { Route as SettingsRouteRouteImport } from './routes/settings/route'
 import { Route as RolesPermissionsRouteRouteImport } from './routes/roles-permissions/route'
+import { Route as InventoryRouteRouteImport } from './routes/inventory/route'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as UserManagementIndexRouteImport } from './routes/user-management/index'
+import { Route as SettingsIndexRouteImport } from './routes/settings/index'
 import { Route as RolesPermissionsIndexRouteImport } from './routes/roles-permissions/index'
+import { Route as InventoryIndexRouteImport } from './routes/inventory/index'
 import { Route as UserManagementCreateRouteImport } from './routes/user-management/create'
+import { Route as SettingsSecurityRouteImport } from './routes/settings/security'
 import { Route as RolesPermissionsCreateRoleRouteImport } from './routes/roles-permissions/create-role'
 import { Route as RolesPermissionsCreatePermissionRouteImport } from './routes/roles-permissions/create-permission'
+import { Route as InventoryTransfersRouteImport } from './routes/inventory/transfers'
+import { Route as InventorySuppliersRouteImport } from './routes/inventory/suppliers'
+import { Route as InventoryStockRouteImport } from './routes/inventory/stock'
+import { Route as InventoryPurchaseOrdersRouteImport } from './routes/inventory/purchase-orders'
+import { Route as InventoryProductsRouteImport } from './routes/inventory/products'
+import { Route as InventoryLocationsRouteImport } from './routes/inventory/locations'
+import { Route as InventoryCategoriesRouteImport } from './routes/inventory/categories'
+import { Route as InventoryAdjustmentsRouteImport } from './routes/inventory/adjustments'
+import { Route as UserManagementEditIdRouteImport } from './routes/user-management/edit.$id'
 import { Route as RolesPermissionsEditIdRouteImport } from './routes/roles-permissions/edit.$id'
 
-const SettingsRoute = SettingsRouteImport.update({
-  id: '/settings',
-  path: '/settings',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
@@ -42,9 +50,19 @@ const UserManagementRouteRoute = UserManagementRouteRouteImport.update({
   path: '/user-management',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsRouteRoute = SettingsRouteRouteImport.update({
+  id: '/settings',
+  path: '/settings',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const RolesPermissionsRouteRoute = RolesPermissionsRouteRouteImport.update({
   id: '/roles-permissions',
   path: '/roles-permissions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const InventoryRouteRoute = InventoryRouteRouteImport.update({
+  id: '/inventory',
+  path: '/inventory',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IndexRoute = IndexRouteImport.update({
@@ -57,15 +75,30 @@ const UserManagementIndexRoute = UserManagementIndexRouteImport.update({
   path: '/',
   getParentRoute: () => UserManagementRouteRoute,
 } as any)
+const SettingsIndexRoute = SettingsIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
 const RolesPermissionsIndexRoute = RolesPermissionsIndexRouteImport.update({
   id: '/',
   path: '/',
   getParentRoute: () => RolesPermissionsRouteRoute,
 } as any)
+const InventoryIndexRoute = InventoryIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => InventoryRouteRoute,
+} as any)
 const UserManagementCreateRoute = UserManagementCreateRouteImport.update({
   id: '/create',
   path: '/create',
   getParentRoute: () => UserManagementRouteRoute,
+} as any)
+const SettingsSecurityRoute = SettingsSecurityRouteImport.update({
+  id: '/security',
+  path: '/security',
+  getParentRoute: () => SettingsRouteRoute,
 } as any)
 const RolesPermissionsCreateRoleRoute =
   RolesPermissionsCreateRoleRouteImport.update({
@@ -79,6 +112,51 @@ const RolesPermissionsCreatePermissionRoute =
     path: '/create-permission',
     getParentRoute: () => RolesPermissionsRouteRoute,
   } as any)
+const InventoryTransfersRoute = InventoryTransfersRouteImport.update({
+  id: '/transfers',
+  path: '/transfers',
+  getParentRoute: () => InventoryRouteRoute,
+} as any)
+const InventorySuppliersRoute = InventorySuppliersRouteImport.update({
+  id: '/suppliers',
+  path: '/suppliers',
+  getParentRoute: () => InventoryRouteRoute,
+} as any)
+const InventoryStockRoute = InventoryStockRouteImport.update({
+  id: '/stock',
+  path: '/stock',
+  getParentRoute: () => InventoryRouteRoute,
+} as any)
+const InventoryPurchaseOrdersRoute = InventoryPurchaseOrdersRouteImport.update({
+  id: '/purchase-orders',
+  path: '/purchase-orders',
+  getParentRoute: () => InventoryRouteRoute,
+} as any)
+const InventoryProductsRoute = InventoryProductsRouteImport.update({
+  id: '/products',
+  path: '/products',
+  getParentRoute: () => InventoryRouteRoute,
+} as any)
+const InventoryLocationsRoute = InventoryLocationsRouteImport.update({
+  id: '/locations',
+  path: '/locations',
+  getParentRoute: () => InventoryRouteRoute,
+} as any)
+const InventoryCategoriesRoute = InventoryCategoriesRouteImport.update({
+  id: '/categories',
+  path: '/categories',
+  getParentRoute: () => InventoryRouteRoute,
+} as any)
+const InventoryAdjustmentsRoute = InventoryAdjustmentsRouteImport.update({
+  id: '/adjustments',
+  path: '/adjustments',
+  getParentRoute: () => InventoryRouteRoute,
+} as any)
+const UserManagementEditIdRoute = UserManagementEditIdRouteImport.update({
+  id: '/edit/$id',
+  path: '/edit/$id',
+  getParentRoute: () => UserManagementRouteRoute,
+} as any)
 const RolesPermissionsEditIdRoute = RolesPermissionsEditIdRouteImport.update({
   id: '/edit/$id',
   path: '/edit/$id',
@@ -87,106 +165,174 @@ const RolesPermissionsEditIdRoute = RolesPermissionsEditIdRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/inventory': typeof InventoryRouteRouteWithChildren
   '/roles-permissions': typeof RolesPermissionsRouteRouteWithChildren
+  '/settings': typeof SettingsRouteRouteWithChildren
   '/user-management': typeof UserManagementRouteRouteWithChildren
   '/design': typeof DesignRoute
   '/login': typeof LoginRoute
-  '/settings': typeof SettingsRoute
+  '/inventory/adjustments': typeof InventoryAdjustmentsRoute
+  '/inventory/categories': typeof InventoryCategoriesRoute
+  '/inventory/locations': typeof InventoryLocationsRoute
+  '/inventory/products': typeof InventoryProductsRoute
+  '/inventory/purchase-orders': typeof InventoryPurchaseOrdersRoute
+  '/inventory/stock': typeof InventoryStockRoute
+  '/inventory/suppliers': typeof InventorySuppliersRoute
+  '/inventory/transfers': typeof InventoryTransfersRoute
   '/roles-permissions/create-permission': typeof RolesPermissionsCreatePermissionRoute
   '/roles-permissions/create-role': typeof RolesPermissionsCreateRoleRoute
+  '/settings/security': typeof SettingsSecurityRoute
   '/user-management/create': typeof UserManagementCreateRoute
+  '/inventory/': typeof InventoryIndexRoute
   '/roles-permissions/': typeof RolesPermissionsIndexRoute
+  '/settings/': typeof SettingsIndexRoute
   '/user-management/': typeof UserManagementIndexRoute
   '/roles-permissions/edit/$id': typeof RolesPermissionsEditIdRoute
+  '/user-management/edit/$id': typeof UserManagementEditIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/design': typeof DesignRoute
   '/login': typeof LoginRoute
-  '/settings': typeof SettingsRoute
+  '/inventory/adjustments': typeof InventoryAdjustmentsRoute
+  '/inventory/categories': typeof InventoryCategoriesRoute
+  '/inventory/locations': typeof InventoryLocationsRoute
+  '/inventory/products': typeof InventoryProductsRoute
+  '/inventory/purchase-orders': typeof InventoryPurchaseOrdersRoute
+  '/inventory/stock': typeof InventoryStockRoute
+  '/inventory/suppliers': typeof InventorySuppliersRoute
+  '/inventory/transfers': typeof InventoryTransfersRoute
   '/roles-permissions/create-permission': typeof RolesPermissionsCreatePermissionRoute
   '/roles-permissions/create-role': typeof RolesPermissionsCreateRoleRoute
+  '/settings/security': typeof SettingsSecurityRoute
   '/user-management/create': typeof UserManagementCreateRoute
+  '/inventory': typeof InventoryIndexRoute
   '/roles-permissions': typeof RolesPermissionsIndexRoute
+  '/settings': typeof SettingsIndexRoute
   '/user-management': typeof UserManagementIndexRoute
   '/roles-permissions/edit/$id': typeof RolesPermissionsEditIdRoute
+  '/user-management/edit/$id': typeof UserManagementEditIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/inventory': typeof InventoryRouteRouteWithChildren
   '/roles-permissions': typeof RolesPermissionsRouteRouteWithChildren
+  '/settings': typeof SettingsRouteRouteWithChildren
   '/user-management': typeof UserManagementRouteRouteWithChildren
   '/design': typeof DesignRoute
   '/login': typeof LoginRoute
-  '/settings': typeof SettingsRoute
+  '/inventory/adjustments': typeof InventoryAdjustmentsRoute
+  '/inventory/categories': typeof InventoryCategoriesRoute
+  '/inventory/locations': typeof InventoryLocationsRoute
+  '/inventory/products': typeof InventoryProductsRoute
+  '/inventory/purchase-orders': typeof InventoryPurchaseOrdersRoute
+  '/inventory/stock': typeof InventoryStockRoute
+  '/inventory/suppliers': typeof InventorySuppliersRoute
+  '/inventory/transfers': typeof InventoryTransfersRoute
   '/roles-permissions/create-permission': typeof RolesPermissionsCreatePermissionRoute
   '/roles-permissions/create-role': typeof RolesPermissionsCreateRoleRoute
+  '/settings/security': typeof SettingsSecurityRoute
   '/user-management/create': typeof UserManagementCreateRoute
+  '/inventory/': typeof InventoryIndexRoute
   '/roles-permissions/': typeof RolesPermissionsIndexRoute
+  '/settings/': typeof SettingsIndexRoute
   '/user-management/': typeof UserManagementIndexRoute
   '/roles-permissions/edit/$id': typeof RolesPermissionsEditIdRoute
+  '/user-management/edit/$id': typeof UserManagementEditIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/inventory'
     | '/roles-permissions'
+    | '/settings'
     | '/user-management'
     | '/design'
     | '/login'
-    | '/settings'
+    | '/inventory/adjustments'
+    | '/inventory/categories'
+    | '/inventory/locations'
+    | '/inventory/products'
+    | '/inventory/purchase-orders'
+    | '/inventory/stock'
+    | '/inventory/suppliers'
+    | '/inventory/transfers'
     | '/roles-permissions/create-permission'
     | '/roles-permissions/create-role'
+    | '/settings/security'
     | '/user-management/create'
+    | '/inventory/'
     | '/roles-permissions/'
+    | '/settings/'
     | '/user-management/'
     | '/roles-permissions/edit/$id'
+    | '/user-management/edit/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/design'
     | '/login'
-    | '/settings'
+    | '/inventory/adjustments'
+    | '/inventory/categories'
+    | '/inventory/locations'
+    | '/inventory/products'
+    | '/inventory/purchase-orders'
+    | '/inventory/stock'
+    | '/inventory/suppliers'
+    | '/inventory/transfers'
     | '/roles-permissions/create-permission'
     | '/roles-permissions/create-role'
+    | '/settings/security'
     | '/user-management/create'
+    | '/inventory'
     | '/roles-permissions'
+    | '/settings'
     | '/user-management'
     | '/roles-permissions/edit/$id'
+    | '/user-management/edit/$id'
   id:
     | '__root__'
     | '/'
+    | '/inventory'
     | '/roles-permissions'
+    | '/settings'
     | '/user-management'
     | '/design'
     | '/login'
-    | '/settings'
+    | '/inventory/adjustments'
+    | '/inventory/categories'
+    | '/inventory/locations'
+    | '/inventory/products'
+    | '/inventory/purchase-orders'
+    | '/inventory/stock'
+    | '/inventory/suppliers'
+    | '/inventory/transfers'
     | '/roles-permissions/create-permission'
     | '/roles-permissions/create-role'
+    | '/settings/security'
     | '/user-management/create'
+    | '/inventory/'
     | '/roles-permissions/'
+    | '/settings/'
     | '/user-management/'
     | '/roles-permissions/edit/$id'
+    | '/user-management/edit/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  InventoryRouteRoute: typeof InventoryRouteRouteWithChildren
   RolesPermissionsRouteRoute: typeof RolesPermissionsRouteRouteWithChildren
+  SettingsRouteRoute: typeof SettingsRouteRouteWithChildren
   UserManagementRouteRoute: typeof UserManagementRouteRouteWithChildren
   DesignRoute: typeof DesignRoute
   LoginRoute: typeof LoginRoute
-  SettingsRoute: typeof SettingsRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/settings': {
-      id: '/settings'
-      path: '/settings'
-      fullPath: '/settings'
-      preLoaderRoute: typeof SettingsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/login': {
       id: '/login'
       path: '/login'
@@ -208,11 +354,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UserManagementRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/roles-permissions': {
       id: '/roles-permissions'
       path: '/roles-permissions'
       fullPath: '/roles-permissions'
       preLoaderRoute: typeof RolesPermissionsRouteRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/inventory': {
+      id: '/inventory'
+      path: '/inventory'
+      fullPath: '/inventory'
+      preLoaderRoute: typeof InventoryRouteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -229,6 +389,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof UserManagementIndexRouteImport
       parentRoute: typeof UserManagementRouteRoute
     }
+    '/settings/': {
+      id: '/settings/'
+      path: '/'
+      fullPath: '/settings/'
+      preLoaderRoute: typeof SettingsIndexRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
     '/roles-permissions/': {
       id: '/roles-permissions/'
       path: '/'
@@ -236,12 +403,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RolesPermissionsIndexRouteImport
       parentRoute: typeof RolesPermissionsRouteRoute
     }
+    '/inventory/': {
+      id: '/inventory/'
+      path: '/'
+      fullPath: '/inventory/'
+      preLoaderRoute: typeof InventoryIndexRouteImport
+      parentRoute: typeof InventoryRouteRoute
+    }
     '/user-management/create': {
       id: '/user-management/create'
       path: '/create'
       fullPath: '/user-management/create'
       preLoaderRoute: typeof UserManagementCreateRouteImport
       parentRoute: typeof UserManagementRouteRoute
+    }
+    '/settings/security': {
+      id: '/settings/security'
+      path: '/security'
+      fullPath: '/settings/security'
+      preLoaderRoute: typeof SettingsSecurityRouteImport
+      parentRoute: typeof SettingsRouteRoute
     }
     '/roles-permissions/create-role': {
       id: '/roles-permissions/create-role'
@@ -257,6 +438,69 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RolesPermissionsCreatePermissionRouteImport
       parentRoute: typeof RolesPermissionsRouteRoute
     }
+    '/inventory/transfers': {
+      id: '/inventory/transfers'
+      path: '/transfers'
+      fullPath: '/inventory/transfers'
+      preLoaderRoute: typeof InventoryTransfersRouteImport
+      parentRoute: typeof InventoryRouteRoute
+    }
+    '/inventory/suppliers': {
+      id: '/inventory/suppliers'
+      path: '/suppliers'
+      fullPath: '/inventory/suppliers'
+      preLoaderRoute: typeof InventorySuppliersRouteImport
+      parentRoute: typeof InventoryRouteRoute
+    }
+    '/inventory/stock': {
+      id: '/inventory/stock'
+      path: '/stock'
+      fullPath: '/inventory/stock'
+      preLoaderRoute: typeof InventoryStockRouteImport
+      parentRoute: typeof InventoryRouteRoute
+    }
+    '/inventory/purchase-orders': {
+      id: '/inventory/purchase-orders'
+      path: '/purchase-orders'
+      fullPath: '/inventory/purchase-orders'
+      preLoaderRoute: typeof InventoryPurchaseOrdersRouteImport
+      parentRoute: typeof InventoryRouteRoute
+    }
+    '/inventory/products': {
+      id: '/inventory/products'
+      path: '/products'
+      fullPath: '/inventory/products'
+      preLoaderRoute: typeof InventoryProductsRouteImport
+      parentRoute: typeof InventoryRouteRoute
+    }
+    '/inventory/locations': {
+      id: '/inventory/locations'
+      path: '/locations'
+      fullPath: '/inventory/locations'
+      preLoaderRoute: typeof InventoryLocationsRouteImport
+      parentRoute: typeof InventoryRouteRoute
+    }
+    '/inventory/categories': {
+      id: '/inventory/categories'
+      path: '/categories'
+      fullPath: '/inventory/categories'
+      preLoaderRoute: typeof InventoryCategoriesRouteImport
+      parentRoute: typeof InventoryRouteRoute
+    }
+    '/inventory/adjustments': {
+      id: '/inventory/adjustments'
+      path: '/adjustments'
+      fullPath: '/inventory/adjustments'
+      preLoaderRoute: typeof InventoryAdjustmentsRouteImport
+      parentRoute: typeof InventoryRouteRoute
+    }
+    '/user-management/edit/$id': {
+      id: '/user-management/edit/$id'
+      path: '/edit/$id'
+      fullPath: '/user-management/edit/$id'
+      preLoaderRoute: typeof UserManagementEditIdRouteImport
+      parentRoute: typeof UserManagementRouteRoute
+    }
     '/roles-permissions/edit/$id': {
       id: '/roles-permissions/edit/$id'
       path: '/edit/$id'
@@ -266,6 +510,34 @@ declare module '@tanstack/react-router' {
     }
   }
 }
+
+interface InventoryRouteRouteChildren {
+  InventoryAdjustmentsRoute: typeof InventoryAdjustmentsRoute
+  InventoryCategoriesRoute: typeof InventoryCategoriesRoute
+  InventoryLocationsRoute: typeof InventoryLocationsRoute
+  InventoryProductsRoute: typeof InventoryProductsRoute
+  InventoryPurchaseOrdersRoute: typeof InventoryPurchaseOrdersRoute
+  InventoryStockRoute: typeof InventoryStockRoute
+  InventorySuppliersRoute: typeof InventorySuppliersRoute
+  InventoryTransfersRoute: typeof InventoryTransfersRoute
+  InventoryIndexRoute: typeof InventoryIndexRoute
+}
+
+const InventoryRouteRouteChildren: InventoryRouteRouteChildren = {
+  InventoryAdjustmentsRoute: InventoryAdjustmentsRoute,
+  InventoryCategoriesRoute: InventoryCategoriesRoute,
+  InventoryLocationsRoute: InventoryLocationsRoute,
+  InventoryProductsRoute: InventoryProductsRoute,
+  InventoryPurchaseOrdersRoute: InventoryPurchaseOrdersRoute,
+  InventoryStockRoute: InventoryStockRoute,
+  InventorySuppliersRoute: InventorySuppliersRoute,
+  InventoryTransfersRoute: InventoryTransfersRoute,
+  InventoryIndexRoute: InventoryIndexRoute,
+}
+
+const InventoryRouteRouteWithChildren = InventoryRouteRoute._addFileChildren(
+  InventoryRouteRouteChildren,
+)
 
 interface RolesPermissionsRouteRouteChildren {
   RolesPermissionsCreatePermissionRoute: typeof RolesPermissionsCreatePermissionRoute
@@ -286,14 +558,30 @@ const RolesPermissionsRouteRouteWithChildren =
     RolesPermissionsRouteRouteChildren,
   )
 
+interface SettingsRouteRouteChildren {
+  SettingsSecurityRoute: typeof SettingsSecurityRoute
+  SettingsIndexRoute: typeof SettingsIndexRoute
+}
+
+const SettingsRouteRouteChildren: SettingsRouteRouteChildren = {
+  SettingsSecurityRoute: SettingsSecurityRoute,
+  SettingsIndexRoute: SettingsIndexRoute,
+}
+
+const SettingsRouteRouteWithChildren = SettingsRouteRoute._addFileChildren(
+  SettingsRouteRouteChildren,
+)
+
 interface UserManagementRouteRouteChildren {
   UserManagementCreateRoute: typeof UserManagementCreateRoute
   UserManagementIndexRoute: typeof UserManagementIndexRoute
+  UserManagementEditIdRoute: typeof UserManagementEditIdRoute
 }
 
 const UserManagementRouteRouteChildren: UserManagementRouteRouteChildren = {
   UserManagementCreateRoute: UserManagementCreateRoute,
   UserManagementIndexRoute: UserManagementIndexRoute,
+  UserManagementEditIdRoute: UserManagementEditIdRoute,
 }
 
 const UserManagementRouteRouteWithChildren =
@@ -301,11 +589,12 @@ const UserManagementRouteRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  InventoryRouteRoute: InventoryRouteRouteWithChildren,
   RolesPermissionsRouteRoute: RolesPermissionsRouteRouteWithChildren,
+  SettingsRouteRoute: SettingsRouteRouteWithChildren,
   UserManagementRouteRoute: UserManagementRouteRouteWithChildren,
   DesignRoute: DesignRoute,
   LoginRoute: LoginRoute,
-  SettingsRoute: SettingsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

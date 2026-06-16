@@ -4,7 +4,12 @@ import type { IpcResult } from '../ipc/types'
 export const AUTH_IPC_CHANNELS = {
   LOGIN: 'auth:login',
   LOGOUT: 'auth:logout',
-  ME: 'auth:me'
+  ME: 'auth:me',
+  VERIFY_MFA_LOGIN: 'auth:verify-mfa-login',
+  CHANGE_PASSWORD: 'auth:change-password',
+  GENERATE_MFA_SECRET: 'auth:generate-mfa-secret',
+  ENABLE_MFA: 'auth:enable-mfa',
+  DISABLE_MFA: 'auth:disable-mfa'
 } as const
 
 export type AuthIpcChannel = (typeof AUTH_IPC_CHANNELS)[keyof typeof AUTH_IPC_CHANNELS]
@@ -27,6 +32,7 @@ export type AuthUser = {
   permissions: string[]
   last_login_at: string | null
   created_at: string
+  mfa_enabled: boolean
 }
 
 /** Authenticated session returned to the renderer after login or rehydration. */
@@ -49,7 +55,43 @@ export type SessionTokenPayload = {
   token: string
 }
 
-export type LoginResponse = IpcResult<AuthSession>
+export type VerifyMfaLoginPayload = {
+  userId: string
+  code: string
+}
+
+export type ChangePasswordPayload = {
+  token: string
+  currentPassword?: string
+  newPassword: string
+}
+
+export type GenerateMfaSecretResponseData = {
+  secret: string
+  qrCodeUrl: string
+}
+
+export type EnableMfaPayload = {
+  token: string
+  secret: string
+  code: string
+}
+
+export type DisableMfaPayload = {
+  token: string
+  password?: string
+}
+
+export type LoginResultData =
+  | { mfa_required: false; session: AuthSession }
+  | { mfa_required: true; userId: string }
+
+export type LoginResponse = IpcResult<LoginResultData>
+export type VerifyMfaLoginResponse = IpcResult<AuthSession>
 export type LogoutResponse = IpcResult<null>
 /** `data` is null when there is no valid session (logged out or expired). */
 export type MeResponse = IpcResult<AuthSession | null>
+export type ChangePasswordResponse = IpcResult<null>
+export type GenerateMfaSecretResponse = IpcResult<GenerateMfaSecretResponseData>
+export type EnableMfaResponse = IpcResult<null>
+export type DisableMfaResponse = IpcResult<null>

@@ -16,13 +16,13 @@ export type NavItem = {
   icon: LucideIcon
   enabled: boolean
   badge?: number
-  to?: '/' | '/design' | '/settings'
+  to?: '/' | '/design' | '/settings' | '/inventory'
 }
 
 export const NAV_ITEMS: NavItem[] = [
   { key: '/', label: 'Dashboard', icon: LayoutDashboard, to: '/', enabled: true },
   { key: '/register', label: 'Register', icon: ShoppingCart, enabled: false },
-  { key: '/products', label: 'Products', icon: Package, badge: 248, enabled: false },
+  { key: '/inventory', label: 'Inventory', icon: Package, to: '/inventory', enabled: true },
   { key: '/orders', label: 'Orders', icon: Receipt, badge: 12, enabled: false },
   { key: '/customers', label: 'Customers', icon: Users, enabled: false },
   { key: '/reports', label: 'Reports', icon: BarChart3, enabled: false },

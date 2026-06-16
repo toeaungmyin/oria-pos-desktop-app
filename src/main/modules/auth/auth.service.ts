@@ -1,11 +1,12 @@
 import type { z } from 'zod'
 
 import { loginSchema } from '@shared/auth/schemas'
-import type { AuthSession, LoginPayload } from '@shared/auth/types'
-import { verifyPassword } from '../../core/password'
+import type { AuthSession, LoginPayload, LoginResultData, GenerateMfaSecretResponseData } from '@shared/auth/types'
+import { verifyPassword, hashPassword } from '../../core/password'
 import type { AuthenticatedUser } from './auth.entity'
 import type { IAuthRepository } from './auth.repository'
 import type { Session, SessionStore } from './auth.session-store'
+import { generateBase32Secret, verifyTOTP } from '../../core/utils/totp'
 
 export class ValidationError extends Error {
   constructor(message: string) {
@@ -16,9 +17,16 @@ export class ValidationError extends Error {
 
 /** Thrown for any failed login. Message is intentionally generic to avoid leaking which field was wrong. */
 export class InvalidCredentialsError extends Error {
-  constructor() {
-    super('The username or password you entered is incorrect.')
+  constructor(message = 'The username or password you entered is incorrect.') {
+    super(message)
     this.name = 'InvalidCredentialsError'
+  }
+}
+
+export class MfaVerificationError extends Error {
+  constructor(message = 'The verification code you entered is invalid.') {
+    super(message)
+    this.name = 'MfaVerificationError'
   }
 }
 
@@ -29,7 +37,7 @@ export class AuthService {
     private readonly sessionStore: SessionStore
   ) {}
 
-  async login(payload: LoginPayload): Promise<AuthSession> {
+  async login(payload: LoginPayload): Promise<LoginResultData> {
     const input = this.parse(loginSchema, payload)
 
     const user = await this.authRepository.findActiveByIdentifier(input.identifier)
@@ -45,12 +53,39 @@ export class AuthService {
       throw new InvalidCredentialsError()
     }
 
-    await this.authRepository.touchLastLogin(user.id)
-
     const refreshed = (await this.authRepository.findActiveById(user.id)) ?? user
+
+    if (refreshed.mfaEnabled) {
+      return {
+        mfa_required: true,
+        userId: refreshed.id
+      }
+    }
+
+    await this.authRepository.touchLastLogin(user.id)
     const session = this.sessionStore.create(refreshed.id)
 
-    return this.toAuthSession(session, refreshed)
+    return {
+      mfa_required: false,
+      session: this.toAuthSession(session, refreshed)
+    }
+  }
+
+  async verifyMfaLogin(userId: string, code: string): Promise<AuthSession> {
+    const user = await this.authRepository.findActiveById(userId)
+    if (!user || !user.mfaEnabled || !user.mfaSecret) {
+      throw new InvalidCredentialsError('Authentication failed.')
+    }
+
+    const isValid = verifyTOTP(code, user.mfaSecret)
+    if (!isValid) {
+      throw new MfaVerificationError()
+    }
+
+    await this.authRepository.touchLastLogin(user.id)
+    const session = this.sessionStore.create(user.id)
+
+    return this.toAuthSession(session, user)
   }
 
   logout(token: string): void {
@@ -74,6 +109,67 @@ export class AuthService {
     }
 
     return this.toAuthSession(session, user)
+  }
+
+  async changePassword(userId: string, payload: { currentPassword?: string; newPassword: string }): Promise<void> {
+    const user = await this.authRepository.findActiveById(userId)
+    if (!user) {
+      throw new ValidationError('User not found.')
+    }
+
+    if (payload.currentPassword) {
+      const isCurrentValid = await verifyPassword(payload.currentPassword, user.passwordHash)
+      if (!isCurrentValid) {
+        throw new ValidationError('The current password you entered is incorrect.')
+      }
+    }
+
+    const newHash = await hashPassword(payload.newPassword)
+    await this.authRepository.updatePassword(userId, newHash)
+  }
+
+  async generateMfaSecret(userId: string): Promise<GenerateMfaSecretResponseData> {
+    const user = await this.authRepository.findActiveById(userId)
+    if (!user) {
+      throw new ValidationError('User not found.')
+    }
+
+    const secret = generateBase32Secret()
+    // Standard TOTP URI format for authenticator apps
+    const label = encodeURIComponent(`Northwind POS:${user.username}`)
+    const qrCodeUrl = `otpauth://totp/${label}?secret=${secret}&issuer=Northwind%20POS`
+
+    return { secret, qrCodeUrl }
+  }
+
+  async enableMfa(userId: string, secret: string, code: string): Promise<void> {
+    const user = await this.authRepository.findActiveById(userId)
+    if (!user) {
+      throw new ValidationError('User not found.')
+    }
+
+    const isValid = verifyTOTP(code, secret)
+    if (!isValid) {
+      throw new ValidationError('The verification code you entered is invalid.')
+    }
+
+    await this.authRepository.updateMfa(userId, secret, true)
+  }
+
+  async disableMfa(userId: string, payload: { password?: string }): Promise<void> {
+    const user = await this.authRepository.findActiveById(userId)
+    if (!user) {
+      throw new ValidationError('User not found.')
+    }
+
+    if (payload.password) {
+      const isPasswordValid = await verifyPassword(payload.password, user.passwordHash)
+      if (!isPasswordValid) {
+        throw new ValidationError('The password you entered is incorrect.')
+      }
+    }
+
+    await this.authRepository.updateMfa(userId, null, false)
   }
 
   private toAuthSession(session: Session, user: AuthenticatedUser): AuthSession {

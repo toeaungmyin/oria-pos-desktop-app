@@ -23,6 +23,7 @@ export type UserDTO = {
   updated_at: string
   deleted_at: string | null
   last_login_at: string | null
+  roles: string[]
 }
 
 /** Payload for creating a user account. */
@@ -38,7 +39,7 @@ export type StoreUserPayload = {
 export type UpdateUserPayload = {
   id: string
   name?: string | null
-  email?: string
+  email?: string | null
   username?: string
   phone_number?: string | null
   password?: string
@@ -54,7 +55,24 @@ export type CheckUsernamePayload = {
   username: string
 }
 
-export type UserIndexResponse = IpcResult<UserDTO[]>
+/** Payload for listing users. */
+export type UserIndexPayload = {
+  search?: string
+  page?: number
+  pageSize?: number
+  sortBy?: string
+  sortOrder?: 'asc' | 'desc'
+}
+
+/** Paginated response wrapper for users. */
+export type PaginatedUsers = {
+  users: UserDTO[]
+  total: number
+  page: number
+  pageSize: number
+}
+
+export type UserIndexResponse = IpcResult<PaginatedUsers>
 export type UserShowResponse = IpcResult<UserDTO>
 export type StoreUserResponse = IpcResult<UserDTO>
 export type UpdateUserResponse = IpcResult<UserDTO>

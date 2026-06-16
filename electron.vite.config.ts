@@ -5,7 +5,8 @@ import tailwindcss from '@tailwindcss/vite'
 import { tanstackRouter } from '@tanstack/router-plugin/vite'
 
 const sharedAlias = {
-  '@shared': resolve('src/shared')
+  '@shared': resolve('src/shared'),
+  '@resources': resolve('resources')
 }
 
 export default defineConfig({

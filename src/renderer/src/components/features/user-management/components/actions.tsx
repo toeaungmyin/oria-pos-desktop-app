@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { Link } from '@tanstack/react-router'
 import { Copy, LoaderCircle, MoreHorizontal, SquarePen, Trash2 } from 'lucide-react'
 
 import type { UserDTO } from '@shared/user/types'
@@ -69,9 +70,11 @@ function UserRowActions({ user, onRemoved }: UserRowActionsProps): React.ReactNo
               Copy ID
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem disabled>
-              <SquarePen />
-              Edit
+            <DropdownMenuItem asChild>
+              <Link to="/user-management/edit/$id" params={{ id: user.id }}>
+                <SquarePen />
+                Edit
+              </Link>
             </DropdownMenuItem>
             <DropdownMenuItem
               variant="destructive"

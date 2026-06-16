@@ -94,3 +94,45 @@ export function mapCreateUserFormToStorePayload(values: CreateUserFormValues): S
     password: values.password
   }
 }
+
+/** Client-side edit-user form schema. All contact fields are optional; password is optional. */
+export const editUserFormSchema = z.object({
+  name: z.string().trim().min(1, 'Name is required.'),
+  email: z
+    .string()
+    .trim()
+    .refine(
+      (value) => value === '' || z.email().safeParse(value).success,
+      'Email format is invalid.'
+    ),
+  username: usernameFieldSchema,
+  phone_number: z
+    .string()
+    .trim()
+    .refine((value) => value === '' || value.length >= 7, 'Phone number is too short.'),
+  password: z
+    .string()
+    .refine(
+      (value) => value === '' || value.length >= 8,
+      'Password must be at least 8 characters.'
+    )
+})
+
+export type EditUserFormValues = z.infer<typeof editUserFormSchema>
+
+import type { UpdateUserPayload } from './types'
+
+export function mapEditUserFormToUpdatePayload(
+  id: string,
+  values: EditUserFormValues
+): UpdateUserPayload {
+  return {
+    id,
+    name: values.name.trim(),
+    email: values.email.trim() || null,
+    username: values.username.trim(),
+    phone_number: values.phone_number.trim() || null,
+    password: values.password || undefined
+  }
+}
+

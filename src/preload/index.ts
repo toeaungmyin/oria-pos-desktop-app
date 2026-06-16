@@ -4,7 +4,11 @@ import { electronAPI } from '@electron-toolkit/preload'
 import {
   AUTH_IPC_CHANNELS,
   type LoginPayload,
-  type SessionTokenPayload
+  type SessionTokenPayload,
+  type VerifyMfaLoginPayload,
+  type ChangePasswordPayload,
+  type EnableMfaPayload,
+  type DisableMfaPayload
 } from '@shared/auth/types'
 import {
   PERMISSION_IPC_CHANNELS,
@@ -22,8 +26,17 @@ import {
   USER_IPC_CHANNELS,
   type CheckUsernamePayload,
   type StoreUserPayload,
+  type UpdateUserPayload,
+  type UserIndexPayload,
   type UserShowPayload
 } from '@shared/user/types'
+import {
+  CATEGORY_IPC_CHANNELS,
+  type CategoryIndexPayload,
+  type CategoryShowPayload,
+  type StoreCategoryPayload,
+  type UpdateCategoryPayload
+} from '@shared/category/types'
 import type { PreloadApi } from '@shared/preload/types'
 
 const api: PreloadApi = {
@@ -31,12 +44,26 @@ const api: PreloadApi = {
     login: (payload: LoginPayload) => ipcRenderer.invoke(AUTH_IPC_CHANNELS.LOGIN, payload),
     logout: (payload: SessionTokenPayload) =>
       ipcRenderer.invoke(AUTH_IPC_CHANNELS.LOGOUT, payload),
-    me: (payload: SessionTokenPayload) => ipcRenderer.invoke(AUTH_IPC_CHANNELS.ME, payload)
+    me: (payload: SessionTokenPayload) => ipcRenderer.invoke(AUTH_IPC_CHANNELS.ME, payload),
+    verifyMfaLogin: (payload: VerifyMfaLoginPayload) =>
+      ipcRenderer.invoke(AUTH_IPC_CHANNELS.VERIFY_MFA_LOGIN, payload),
+    changePassword: (payload: ChangePasswordPayload) =>
+      ipcRenderer.invoke(AUTH_IPC_CHANNELS.CHANGE_PASSWORD, payload),
+    generateMfaSecret: (payload: SessionTokenPayload) =>
+      ipcRenderer.invoke(AUTH_IPC_CHANNELS.GENERATE_MFA_SECRET, payload),
+    enableMfa: (payload: EnableMfaPayload) =>
+      ipcRenderer.invoke(AUTH_IPC_CHANNELS.ENABLE_MFA, payload),
+    disableMfa: (payload: DisableMfaPayload) =>
+      ipcRenderer.invoke(AUTH_IPC_CHANNELS.DISABLE_MFA, payload)
   },
   user: {
-    index: () => ipcRenderer.invoke(USER_IPC_CHANNELS.INDEX),
+    index: (payload?: UserIndexPayload) =>
+      ipcRenderer.invoke(USER_IPC_CHANNELS.INDEX, payload),
+    show: (payload: UserShowPayload) => ipcRenderer.invoke(USER_IPC_CHANNELS.SHOW, payload),
     store: (payload: StoreUserPayload) =>
       ipcRenderer.invoke(USER_IPC_CHANNELS.STORE, payload),
+    update: (payload: UpdateUserPayload) =>
+      ipcRenderer.invoke(USER_IPC_CHANNELS.UPDATE, payload),
     delete: (payload: UserShowPayload) =>
       ipcRenderer.invoke(USER_IPC_CHANNELS.DELETE, payload),
     checkUsername: (payload: CheckUsernamePayload) =>
@@ -59,6 +86,18 @@ const api: PreloadApi = {
       ipcRenderer.invoke(PERMISSION_IPC_CHANNELS.UPDATE, payload),
     delete: (payload: PermissionShowPayload) =>
       ipcRenderer.invoke(PERMISSION_IPC_CHANNELS.DELETE, payload)
+  },
+  category: {
+    index: (payload?: CategoryIndexPayload) =>
+      ipcRenderer.invoke(CATEGORY_IPC_CHANNELS.INDEX, payload),
+    show: (payload: CategoryShowPayload) =>
+      ipcRenderer.invoke(CATEGORY_IPC_CHANNELS.SHOW, payload),
+    store: (payload: StoreCategoryPayload) =>
+      ipcRenderer.invoke(CATEGORY_IPC_CHANNELS.STORE, payload),
+    update: (payload: UpdateCategoryPayload) =>
+      ipcRenderer.invoke(CATEGORY_IPC_CHANNELS.UPDATE, payload),
+    delete: (payload: CategoryShowPayload) =>
+      ipcRenderer.invoke(CATEGORY_IPC_CHANNELS.DELETE, payload)
   }
 }
 

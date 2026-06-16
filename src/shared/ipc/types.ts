@@ -16,6 +16,7 @@ export type IpcFailure = {
     | 'NAME_EXISTS'
     | 'NOT_FOUND'
     | 'INVALID_CREDENTIALS'
+    | 'INVALID_MFA_CODE'
     | 'SESSION_EXPIRED'
     | 'UNAUTHENTICATED'
     | 'UNKNOWN'

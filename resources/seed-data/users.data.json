@@ -1,0 +1,90 @@
+[
+  {
+    "name": "Super Admin",
+    "username": "superadmin",
+    "password": "ChangeMe123!",
+    "email": null,
+    "phone_number": null,
+    "roleNames": ["super-admin"]
+  },
+  {
+    "name": "Aung Kyaw Zin",
+    "username": "aungkyawzin",
+    "password": "DevSeed@2024",
+    "email": "aung.kyawzin@store.app",
+    "phone_number": "+95 9123 456 789",
+    "roleNames": ["admin"]
+  },
+  {
+    "name": "Thida Oo",
+    "username": "thidaoo",
+    "password": "DevSeed@2024",
+    "email": "thida.oo@store.app",
+    "phone_number": null,
+    "roleNames": ["manager"]
+  },
+  {
+    "name": "Kyaw Swar Htet",
+    "username": "kyawswarhtet",
+    "password": "DevSeed@2024",
+    "email": "kyaw.swarhtet@store.app",
+    "phone_number": "+95 9234 567 890",
+    "roleNames": ["admin"]
+  },
+  {
+    "name": "Wai Phyo",
+    "username": "waiphyo",
+    "password": "DevSeed@2024",
+    "email": "wai.phyo@store.app",
+    "phone_number": null,
+    "roleNames": ["manager"]
+  },
+  {
+    "name": "Mya Nandar",
+    "username": "myannandar",
+    "password": "DevSeed@2024",
+    "email": "mya.nandar@store.app",
+    "phone_number": "+95 9345 678 901",
+    "roleNames": ["manager"]
+  },
+  {
+    "name": "Zaw Lin",
+    "username": "zawlin",
+    "password": "DevSeed@2024",
+    "email": null,
+    "phone_number": "+95 9456 789 012",
+    "roleNames": ["admin"]
+  },
+  {
+    "name": "Hnin Wai Phyo",
+    "username": "hninwaiphyo",
+    "password": "DevSeed@2024",
+    "email": "hnin.waiphyo@store.app",
+    "phone_number": null,
+    "roleNames": ["manager"]
+  },
+  {
+    "name": "Ye Min Oo",
+    "username": "yeminoo",
+    "password": "DevSeed@2024",
+    "email": "ye.minoo@store.app",
+    "phone_number": "+95 9567 890 123",
+    "roleNames": ["manager"]
+  },
+  {
+    "name": "Su Myat Mon",
+    "username": "sumyatmon",
+    "password": "DevSeed@2024",
+    "email": "su.myatmon@store.app",
+    "phone_number": null,
+    "roleNames": ["admin"]
+  },
+  {
+    "name": "Phyo Wai Yan",
+    "username": "phyowaiyan",
+    "password": "DevSeed@2024",
+    "email": "phyo.waiyan@store.app",
+    "phone_number": "+95 9678 901 234",
+    "roleNames": ["manager"]
+  }
+]

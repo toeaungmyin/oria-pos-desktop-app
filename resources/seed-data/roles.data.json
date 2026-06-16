@@ -1,0 +1,30 @@
+[
+  {
+    "name": "super-admin",
+    "description": "Full system access. Implicitly grants every permission.",
+    "permissionNames": []
+  },
+  {
+    "name": "admin",
+    "description": "Manage users, roles, and permissions.",
+    "permissionNames": [
+      "user.index",
+      "user.create",
+      "user.update",
+      "user.delete",
+      "role.index",
+      "role.create",
+      "role.update",
+      "role.delete",
+      "permission.index",
+      "permission.create",
+      "permission.update",
+      "permission.delete"
+    ]
+  },
+  {
+    "name": "manager",
+    "description": "View users and access settings. Cannot change RBAC.",
+    "permissionNames": ["user.index", "role.index", "permission.index"]
+  }
+]

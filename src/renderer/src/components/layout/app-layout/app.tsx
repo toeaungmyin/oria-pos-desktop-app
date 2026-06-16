@@ -1,5 +1,5 @@
 import { useNavigate, useRouterState } from '@tanstack/react-router'
-import { LogOut, Store } from 'lucide-react'
+import { LogOut } from 'lucide-react'
 
 import { DropdownMenuItem } from '@/components/ui/dropdown-menu'
 import {
@@ -16,6 +16,7 @@ import {
 } from '@/components/layout'
 import { useAuth } from '@/hooks/use-auth'
 import { NAV_ITEMS } from '@/lib/nav-items'
+import appIcon from '@resources/icon.png'
 
 type AppLayoutProps = {
   children: React.ReactNode
@@ -67,9 +68,11 @@ function AppLayout({ children }: AppLayoutProps): React.ReactNode {
         <AppSidebar
           brand={
             <>
-              <span className="flex size-7 items-center justify-center rounded-md bg-primary text-primary-foreground">
-                <Store className="size-4" />
-              </span>
+              <img
+                src={appIcon}
+                alt="Northwind POS Logo"
+                className="size-7 rounded-md object-contain"
+              />
               <span className="text-body-strong text-sidebar-foreground">Northwind POS</span>
             </>
           }
