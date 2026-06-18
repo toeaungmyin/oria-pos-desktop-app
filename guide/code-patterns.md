@@ -20,6 +20,7 @@ modules/
 ```
 
 Dependency direction (no reverse imports):
+
 ```
 ipc → service → repository → entity
                            ↘ shared types / schemas
@@ -37,7 +38,7 @@ Entities are plain TypeScript classes that **decouple the domain model from Pris
 ```ts
 // user.entity.ts
 
-type UserRecord = { id: string; name: string; created_at: Date; /* ... */ }
+type UserRecord = { id: string; name: string; created_at: Date /* ... */ }
 
 export class UserEntity {
   constructor(
@@ -94,6 +95,7 @@ export class PrismaUserRepository implements IUserRepository {
 ```
 
 **Key rules:**
+
 - Always filter by `deleted_at: null` for soft-deleted models.
 - Store shared Prisma `include` objects in a module-level `const` (e.g., `authUserInclude`) rather than inlining them per-query.
 - Soft delete is implemented as `update({ where: { id }, data: { deleted_at: new Date() } })` — never `delete()`.
@@ -104,7 +106,11 @@ export class PrismaUserRepository implements IUserRepository {
 const authUserInclude = {
   roles: {
     where: { deleted_at: null },
-    include: { role: { include: { permissions: { where: { deleted_at: null }, include: { permission: true } } } } }
+    include: {
+      role: {
+        include: { permissions: { where: { deleted_at: null }, include: { permission: true } } }
+      }
+    }
   }
 } as const
 ```
@@ -144,10 +150,24 @@ export class UserService {
 **Domain error classes** are co-located in the service file and named after the business rule they represent:
 
 ```ts
-export class ValidationError extends Error { constructor(msg: string) { super(msg); this.name = 'ValidationError' } }
-export class UserNotFoundError extends Error { constructor(id: string) { super(`User ${id} was not found.`); this.name = 'UserNotFoundError' } }
-export class UsernameAlreadyExistsError extends Error { /* ... */ }
-export class EmailAlreadyExistsError extends Error { /* ... */ }
+export class ValidationError extends Error {
+  constructor(msg: string) {
+    super(msg)
+    this.name = 'ValidationError'
+  }
+}
+export class UserNotFoundError extends Error {
+  constructor(id: string) {
+    super(`User ${id} was not found.`)
+    this.name = 'UserNotFoundError'
+  }
+}
+export class UsernameAlreadyExistsError extends Error {
+  /* ... */
+}
+export class EmailAlreadyExistsError extends Error {
+  /* ... */
+}
 ```
 
 > **Rule**: Services never import `DatabaseEngine` or `PrismaClient`. They depend only on the repository interface.
@@ -172,18 +192,22 @@ function toFailure(error: unknown, fallbackMessage: string) {
 }
 
 export function registerUserIpc(userService: UserService): void {
-  ipcMain.handle(USER_IPC_CHANNELS.STORE, async (_event, payload: StoreUserPayload): Promise<StoreUserResponse> => {
-    try {
-      const user = await userService.store(payload)
-      return { success: true, data: user }
-    } catch (error) {
-      return toFailure(error, 'An unexpected error occurred while creating the user.')
+  ipcMain.handle(
+    USER_IPC_CHANNELS.STORE,
+    async (_event, payload: StoreUserPayload): Promise<StoreUserResponse> => {
+      try {
+        const user = await userService.store(payload)
+        return { success: true, data: user }
+      } catch (error) {
+        return toFailure(error, 'An unexpected error occurred while creating the user.')
+      }
     }
-  })
+  )
 }
 ```
 
 **Structure rules:**
+
 - One `toFailure()` helper per module that exhaustively maps domain errors to `IpcFailure` codes.
 - Every handler is wrapped in a `try/catch` that catches unknown errors and maps them to `code: 'UNKNOWN'`.
 - Channel identifiers always come from the `XXX_IPC_CHANNELS` const defined in `@shared`.
@@ -239,15 +263,15 @@ shared/
 
 export const USER_IPC_CHANNELS = {
   INDEX: 'user:index',
-  STORE: 'user:store',
+  STORE: 'user:store'
   // ...
 } as const
 
 export type UserIpcChannel = (typeof USER_IPC_CHANNELS)[keyof typeof USER_IPC_CHANNELS]
 
-export type UserDTO = { id: string; name: string; /* ... */ }
+export type UserDTO = { id: string; name: string /* ... */ }
 
-export type StoreUserPayload = { name: string; username: string; password: string; /* ... */ }
+export type StoreUserPayload = { name: string; username: string; password: string /* ... */ }
 
 export type UserIndexResponse = IpcResult<UserDTO[]>
 export type StoreUserResponse = IpcResult<UserDTO>
@@ -259,17 +283,19 @@ export type StoreUserResponse = IpcResult<UserDTO>
 // shared/user/schemas.ts
 
 // Server-side IPC validation schema
-export const storeUserSchema = z.object({ name: z.string().min(1), /* ... */ })
+export const storeUserSchema = z.object({ name: z.string().min(1) /* ... */ })
 
 // Client-side React Hook Form schema (string fields only — no transforms)
-export const createUserFormSchema = z.object({ name: z.string().min(1), /* ... */ })
+export const createUserFormSchema = z.object({ name: z.string().min(1) /* ... */ })
 
 // Types inferred from schemas
 export type StoreUserSchema = z.infer<typeof storeUserSchema>
 export type CreateUserFormValues = z.infer<typeof createUserFormSchema>
 
 // Mapper from form values to IPC payload
-export function mapCreateUserFormToStorePayload(values: CreateUserFormValues): StoreUserPayload { /* ... */ }
+export function mapCreateUserFormToStorePayload(values: CreateUserFormValues): StoreUserPayload {
+  /* ... */
+}
 ```
 
 > **Rule**: The main barrel `src/shared/types.ts` re-exports everything from all sub-modules via `export * from './[feature]/types'`.
@@ -318,7 +344,9 @@ type AuthState = {
 export const useAuthStore = create<AuthState>((set, get) => ({
   status: 'idle',
   user: null,
-  bootstrap: async () => { /* ... */ },
+  bootstrap: async () => {
+    /* ... */
+  },
   login: async (values) => {
     const response = await window.api.auth.login(mapLoginFormToPayload(values))
     if (response.success) {
@@ -327,11 +355,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
     return { success: false, error: response.error }
   },
-  logout: async () => { /* ... */ }
+  logout: async () => {
+    /* ... */
+  }
 }))
 ```
 
 **Rules:**
+
 - Actions live inside the `create` callback alongside the state they mutate.
 - Helper functions (e.g., `applySession`, `clearedState`) are pure module-level functions that return `Partial<State>` objects — never inline complex `set()` logic.
 - `localStorage` persistence is handled manually (not via `zustand/middleware`) to keep the store explicit.
@@ -348,8 +379,14 @@ IPC calls in the renderer are encapsulated in feature-scoped hooks inside the co
 // hooks/use-users.ts
 
 export function useUsers() {
-  const [state, setState] = useState<{ users: UserDTO[]; error: string | null; isLoading: boolean }>({
-    users: [], error: null, isLoading: true
+  const [state, setState] = useState<{
+    users: UserDTO[]
+    error: string | null
+    isLoading: boolean
+  }>({
+    users: [],
+    error: null,
+    isLoading: true
   })
 
   const refresh = useCallback(async () => {
@@ -363,7 +400,9 @@ export function useUsers() {
     }
   }, [])
 
-  useEffect(() => { void refresh() }, [refresh])
+  useEffect(() => {
+    void refresh()
+  }, [refresh])
 
   return { ...state, refresh }
 }
@@ -375,8 +414,14 @@ export function useUsers() {
 // hooks/use-user-store.ts
 
 export function useUserStore() {
-  const [state, setState] = useState<{ user: UserDTO | null; error: string | null; isLoading: boolean }>({
-    user: null, error: null, isLoading: false
+  const [state, setState] = useState<{
+    user: UserDTO | null
+    error: string | null
+    isLoading: boolean
+  }>({
+    user: null,
+    error: null,
+    isLoading: false
   })
 
   const store = useCallback(async (payload: StoreUserPayload): Promise<StoreUserResponse> => {
@@ -399,6 +444,7 @@ export function useUserStore() {
 ```
 
 **Barrel export** — every `hooks/` folder exposes a single `index.ts`:
+
 ```ts
 // hooks/index.ts
 export * from './use-users'
@@ -441,13 +487,20 @@ The orchestrator (`src/main/seed/index.ts`) checks the `Settings.isDataSeeded` g
 export async function runSeeders(): Promise<void> {
   const prisma = DatabaseEngine.getInstance().getClient()
   const settings = await prisma.settings.findUnique({ where: { id: 'default' } })
-  if (settings?.isDataSeeded) { console.info('[seed] Already seeded. Skipping.'); return }
+  if (settings?.isDataSeeded) {
+    console.info('[seed] Already seeded. Skipping.')
+    return
+  }
 
   const permissionIdsByName = await seedPermissions(prisma)
   await seedRoles(prisma, permissionIdsByName)
   await seedUsers(prisma)
 
-  await prisma.settings.upsert({ where: { id: 'default' }, update: { isDataSeeded: true }, create: { id: 'default', isDataSeeded: true } })
+  await prisma.settings.upsert({
+    where: { id: 'default' },
+    update: { isDataSeeded: true },
+    create: { id: 'default', isDataSeeded: true }
+  })
 }
 ```
 
@@ -486,6 +539,7 @@ async function bootstrapBackend(): Promise<void> {
 When adding a new feature (e.g., `product`):
 
 **Backend (Main Process):**
+
 - [ ] `src/shared/product/types.ts` — channels, payloads, DTOs, response aliases
 - [ ] `src/shared/product/schemas.ts` — Zod schemas, form schema, mapper functions
 - [ ] `src/shared/types.ts` — add `export * from './product/types'` and `./product/schemas`
@@ -498,6 +552,7 @@ When adding a new feature (e.g., `product`):
 - [ ] `prisma/schema.prisma` — add model + run `prisma migrate dev`
 
 **Frontend (Renderer):**
+
 - [ ] `src/renderer/src/components/features/product/hooks/use-products.ts` — query hook
 - [ ] `src/renderer/src/components/features/product/hooks/index.ts` — barrel export
 - [ ] `src/renderer/src/components/features/product/components/` — UI components

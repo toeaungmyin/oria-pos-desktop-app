@@ -22,7 +22,9 @@ function DataTableColumnHeader<TData, TValue>({
   className
 }: DataTableColumnHeaderProps<TData, TValue>): React.ReactNode {
   if (!column.getCanSort()) {
-    return <div className={cn('text-caption font-medium text-muted-foreground', className)}>{title}</div>
+    return (
+      <div className={cn('text-caption font-medium text-muted-foreground', className)}>{title}</div>
+    )
   }
 
   return (

@@ -48,7 +48,9 @@ export function useUserStore(): {
       return response
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : 'An unexpected error occurred while creating the user.'
+        error instanceof Error
+          ? error.message
+          : 'An unexpected error occurred while creating the user.'
       const response = {
         success: false as const,
         error: message,

@@ -9,7 +9,9 @@ type UseUserShowState = {
 }
 
 /** Loads a single user account through the preload IPC bridge. */
-export function useUserShow(payload: UserShowPayload): UseUserShowState & { refresh: () => Promise<void> } {
+export function useUserShow(
+  payload: UserShowPayload
+): UseUserShowState & { refresh: () => Promise<void> } {
   const [state, setState] = useState<UseUserShowState>({
     user: null,
     error: null,
@@ -35,7 +37,9 @@ export function useUserShow(payload: UserShowPayload): UseUserShowState & { refr
       }
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : 'An unexpected error occurred while loading the user.'
+        error instanceof Error
+          ? error.message
+          : 'An unexpected error occurred while loading the user.'
       setState({ user: null, error: message, isLoading: false })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

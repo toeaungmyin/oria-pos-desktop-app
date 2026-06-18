@@ -1,10 +1,5 @@
 import * as React from 'react'
-import {
-  createRootRoute,
-  Outlet,
-  useNavigate,
-  useRouterState
-} from '@tanstack/react-router'
+import { createRootRoute, Outlet, useNavigate, useRouterState } from '@tanstack/react-router'
 import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
 import { LoaderCircle } from 'lucide-react'
 

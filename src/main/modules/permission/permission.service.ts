@@ -6,7 +6,11 @@ import type {
   UpdatePermissionPayload
 } from '@shared/permission/types'
 import type { IPermissionRepository } from './permission.repository'
-import { permissionIdSchema, storePermissionSchema, updatePermissionSchema } from './permission.schemas'
+import {
+  permissionIdSchema,
+  storePermissionSchema,
+  updatePermissionSchema
+} from './permission.schemas'
 
 export class ValidationError extends Error {
   constructor(message: string) {

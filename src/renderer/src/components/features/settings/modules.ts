@@ -1,13 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
-import {
-  Database,
-  KeyRound,
-  Receipt,
-  ScrollText,
-  Shield,
-  Store,
-  Users
-} from 'lucide-react'
+import { Database, KeyRound, Receipt, ScrollText, Shield, Store, Users } from 'lucide-react'
 
 export type SettingModuleCategory = 'setup' | 'administration' | 'security'
 

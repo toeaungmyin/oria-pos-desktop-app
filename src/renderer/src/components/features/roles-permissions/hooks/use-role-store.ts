@@ -39,7 +39,9 @@ export function useRoleStore(): {
       return response
     } catch (storeError) {
       const message =
-        storeError instanceof Error ? storeError.message : 'An unexpected error occurred while creating the role.'
+        storeError instanceof Error
+          ? storeError.message
+          : 'An unexpected error occurred while creating the role.'
       setError(message)
       return { success: false as const, error: message, code: 'UNKNOWN' as const }
     } finally {

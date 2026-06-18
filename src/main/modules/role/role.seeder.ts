@@ -67,9 +67,7 @@ export async function seedRoles(
 
     const missing = definition.permissionNames.filter((name) => !permissionIdsByName.has(name))
     if (missing.length > 0) {
-      console.warn(
-        `[seed] Role "${definition.name}" is missing permissions: ${missing.join(', ')}`
-      )
+      console.warn(`[seed] Role "${definition.name}" is missing permissions: ${missing.join(', ')}`)
     }
 
     await syncRolePermissions(prisma, role.id, permissionIds)

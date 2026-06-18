@@ -46,7 +46,13 @@ export function CategoriesTable({
     [allCategories, onChanged]
   )
 
-  if (isLoading && categories.length === 0) {
+  const [hasLoadedOnce, setHasLoadedOnce] = React.useState(false)
+
+  if (!isLoading && !error && !hasLoadedOnce) {
+    setHasLoadedOnce(true)
+  }
+
+  if (isLoading && !hasLoadedOnce) {
     return (
       <div className="space-y-4">
         <Skeleton className="h-9 max-w-sm rounded-md" />

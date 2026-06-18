@@ -48,7 +48,9 @@ export function useUserDelete(): {
       return response
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : 'An unexpected error occurred while removing the user.'
+        error instanceof Error
+          ? error.message
+          : 'An unexpected error occurred while removing the user.'
       const response = {
         success: false as const,
         error: message,

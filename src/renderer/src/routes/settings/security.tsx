@@ -10,5 +10,3 @@ export const Route = createFileRoute('/settings/security')({
 function SecurityPage(): React.ReactNode {
   return <Security />
 }
-
-

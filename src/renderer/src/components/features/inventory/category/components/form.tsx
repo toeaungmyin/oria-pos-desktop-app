@@ -2,10 +2,7 @@ import * as React from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
 
-import {
-  categoryFormSchema,
-  type CategoryFormValues
-} from '@shared/category/schemas'
+import { categoryFormSchema, type CategoryFormValues } from '@shared/category/schemas'
 import type { CategoryDTO } from '@shared/category/types'
 import { Button } from '@/components/ui/button'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
@@ -46,18 +43,11 @@ export function CategoryForm({
 
   // Exclude current category to prevent self-parenting
   const parentCandidates = React.useMemo(() => {
-    return categories.filter(
-      (cat) => cat.id !== excludeCategoryId && !cat.deleted_at
-    )
+    return categories.filter((cat) => cat.id !== excludeCategoryId && !cat.deleted_at)
   }, [categories, excludeCategoryId])
 
   return (
-    <form
-      id={formId}
-      onSubmit={form.handleSubmit(onSubmit)}
-      className="space-y-4"
-      noValidate
-    >
+    <form id={formId} onSubmit={form.handleSubmit(onSubmit)} className="space-y-4" noValidate>
       <FieldGroup className="grid grid-cols-1 gap-4">
         <Controller
           name="name"
@@ -84,11 +74,7 @@ export function CategoryForm({
           render={({ field, fieldState }) => (
             <Field data-invalid={fieldState.invalid}>
               <FieldLabel htmlFor="parent-category">Parent Category (optional)</FieldLabel>
-              <Select
-                disabled={isLoading}
-                value={field.value}
-                onValueChange={field.onChange}
-              >
+              <Select disabled={isLoading} value={field.value} onValueChange={field.onChange}>
                 <SelectTrigger id="parent-category" className="w-full">
                   <SelectValue placeholder="None (Top Level)" />
                 </SelectTrigger>

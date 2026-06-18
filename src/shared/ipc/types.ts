@@ -14,6 +14,7 @@ export type IpcFailure = {
     | 'USERNAME_EXISTS'
     | 'PHONE_EXISTS'
     | 'NAME_EXISTS'
+    | 'SKU_EXISTS'
     | 'NOT_FOUND'
     | 'INVALID_CREDENTIALS'
     | 'INVALID_MFA_CODE'

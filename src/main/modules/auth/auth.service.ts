@@ -1,7 +1,12 @@
 import type { z } from 'zod'
 
 import { loginSchema } from '@shared/auth/schemas'
-import type { AuthSession, LoginPayload, LoginResultData, GenerateMfaSecretResponseData } from '@shared/auth/types'
+import type {
+  AuthSession,
+  LoginPayload,
+  LoginResultData,
+  GenerateMfaSecretResponseData
+} from '@shared/auth/types'
 import { verifyPassword, hashPassword } from '../../core/password'
 import type { AuthenticatedUser } from './auth.entity'
 import type { IAuthRepository } from './auth.repository'
@@ -111,7 +116,10 @@ export class AuthService {
     return this.toAuthSession(session, user)
   }
 
-  async changePassword(userId: string, payload: { currentPassword?: string; newPassword: string }): Promise<void> {
+  async changePassword(
+    userId: string,
+    payload: { currentPassword?: string; newPassword: string }
+  ): Promise<void> {
     const user = await this.authRepository.findActiveById(userId)
     if (!user) {
       throw new ValidationError('User not found.')

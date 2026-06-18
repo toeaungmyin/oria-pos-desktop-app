@@ -1,6 +1,10 @@
 import { useCallback, useState } from 'react'
 
-import type { PermissionDTO, StorePermissionPayload, StorePermissionResponse } from '@shared/permission/types'
+import type {
+  PermissionDTO,
+  StorePermissionPayload,
+  StorePermissionResponse
+} from '@shared/permission/types'
 
 export function usePermissionStore(): {
   permission: PermissionDTO | null

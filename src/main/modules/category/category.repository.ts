@@ -1,6 +1,10 @@
 import type { CategoryIndexPayload } from '@shared/category/types'
 import { DatabaseEngine } from '../../core/DatabaseEngine'
-import { CategoryEntity, type StoreCategoryInput, type UpdateCategoryInput } from './category.entity'
+import {
+  CategoryEntity,
+  type StoreCategoryInput,
+  type UpdateCategoryInput
+} from './category.entity'
 
 const activeCategoryFilter = { deleted_at: null } as const
 
@@ -25,7 +29,9 @@ export interface ICategoryRepository {
 
 /** Prisma-backed repository — the only layer permitted to query database directly. */
 export class PrismaCategoryRepository implements ICategoryRepository {
-  async findAll(options?: CategoryIndexPayload): Promise<{ records: CategoryEntity[]; total: number }> {
+  async findAll(
+    options?: CategoryIndexPayload
+  ): Promise<{ records: CategoryEntity[]; total: number }> {
     const search = options?.search
     const page = options?.page ?? 1
     const pageSize = options?.pageSize ?? 10
@@ -36,10 +42,7 @@ export class PrismaCategoryRepository implements ICategoryRepository {
       ...activeCategoryFilter,
       ...(search
         ? {
-            OR: [
-              { name: { contains: search } },
-              { parent: { name: { contains: search } } }
-            ]
+            OR: [{ name: { contains: search } }, { parent: { name: { contains: search } } }]
           }
         : {})
     }

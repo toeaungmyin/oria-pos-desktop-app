@@ -70,11 +70,13 @@ function DataTable<TData, TValue>({
   const globalFilter = isControlledSearch ? searchQuery : localGlobalFilter
   const setGlobalFilter = isControlledSearch ? onSearchQueryChange : setLocalGlobalFilter
 
-  const isControlledSorting = controlledSorting !== undefined && controlledOnSortingChange !== undefined
+  const isControlledSorting =
+    controlledSorting !== undefined && controlledOnSortingChange !== undefined
   const sorting = isControlledSorting ? controlledSorting : localSorting
   const setSorting = isControlledSorting ? controlledOnSortingChange : setLocalSorting
 
-  const isControlledPagination = controlledPagination !== undefined && controlledOnPaginationChange !== undefined
+  const isControlledPagination =
+    controlledPagination !== undefined && controlledOnPaginationChange !== undefined
   const pagination = isControlledPagination ? controlledPagination : localPagination
   const setPagination = isControlledPagination ? controlledOnPaginationChange : setLocalPagination
 
@@ -126,10 +128,7 @@ function DataTable<TData, TValue>({
             {table.getHeaderGroups().map((headerGroup) => (
               <TableRow key={headerGroup.id}>
                 {headerGroup.headers.map((header) => (
-                  <TableHead
-                    key={header.id}
-                    className={header.column.columnDef.meta?.className}
-                  >
+                  <TableHead key={header.id} className={header.column.columnDef.meta?.className}>
                     {header.isPlaceholder
                       ? null
                       : flexRender(header.column.columnDef.header, header.getContext())}

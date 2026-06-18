@@ -80,7 +80,9 @@ export function useCategories(options?: {
       }
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : 'An unexpected error occurred while loading categories.'
+        error instanceof Error
+          ? error.message
+          : 'An unexpected error occurred while loading categories.'
       setState({
         categories: [],
         total: 0,

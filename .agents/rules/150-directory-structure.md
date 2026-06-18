@@ -3,12 +3,15 @@ trigger: always_on
 ---
 
 ---
+
 name: Directory Structure & File Architecture
 description: Strict governance for the placement of Electron host files, React view layers, shared IPC contracts, and vertical feature slices.
 activation: Always On
+
 ---
 
 ## Core Goal
+
 Maintain the architectural separation between the Node.js Host (`src/main/`), the secure bridge (`src/preload/`), the UI Presentation layer (`src/renderer/`), and the compile-time common files (`src/shared/`).
 
 ---
@@ -33,3 +36,4 @@ src/
 │       ├── routes/         # TanStack file-based type-safe application routes
 │       └── stores/         # Global Zustand state stores
 └── shared/                 # Pure compilation-level shared layer (Contracts, DTOs, Zod schemas)
+```

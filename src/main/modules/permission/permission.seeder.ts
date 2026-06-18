@@ -14,9 +14,7 @@ export type SeedPermissionDefinition = {
  * @returns       A `name → id` map consumed by the role seeder.
  */
 export async function seedPermissions(prisma: PrismaClient): Promise<Map<string, string>> {
-  const definitions = readSeedJson<SeedPermissionDefinition[]>(
-    'seed-data/permissions.data.json'
-  )
+  const definitions = readSeedJson<SeedPermissionDefinition[]>('seed-data/permissions.data.json')
 
   const records = await prisma.$transaction(
     definitions.map((def) =>

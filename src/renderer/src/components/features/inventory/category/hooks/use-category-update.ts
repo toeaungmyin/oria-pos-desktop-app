@@ -1,5 +1,9 @@
 import { useCallback, useState } from 'react'
-import type { UpdateCategoryPayload, UpdateCategoryResponse, CategoryDTO } from '@shared/category/types'
+import type {
+  UpdateCategoryPayload,
+  UpdateCategoryResponse,
+  CategoryDTO
+} from '@shared/category/types'
 
 type UseCategoryUpdateState = {
   category: CategoryDTO | null
@@ -47,7 +51,9 @@ export function useCategoryUpdate(): {
       return response
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : 'An unexpected error occurred while updating the category.'
+        error instanceof Error
+          ? error.message
+          : 'An unexpected error occurred while updating the category.'
       const response = {
         success: false as const,
         error: message,

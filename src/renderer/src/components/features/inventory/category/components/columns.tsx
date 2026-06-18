@@ -23,9 +23,7 @@ export function createCategoryColumns({
     {
       accessorKey: 'name',
       header: ({ column }) => <DataTableColumnHeader column={column} title="Category Name" />,
-      cell: ({ row }) => (
-        <span className="font-medium text-foreground">{row.getValue('name')}</span>
-      )
+      cell: ({ row }) => <span className="font-medium text-foreground">{row.getValue('name')}</span>
     },
     {
       accessorKey: 'parent_name',
@@ -50,11 +48,7 @@ export function createCategoryColumns({
       enableSorting: false,
       header: () => <span className="sr-only">Actions</span>,
       cell: ({ row }) => (
-        <CategoryRowActions
-          category={row.original}
-          categories={categories}
-          onChanged={onChanged}
-        />
+        <CategoryRowActions category={row.original} categories={categories} onChanged={onChanged} />
       ),
       meta: {
         className: 'w-[4.5rem] text-right'

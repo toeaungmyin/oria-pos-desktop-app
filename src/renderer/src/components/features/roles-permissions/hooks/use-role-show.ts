@@ -33,7 +33,9 @@ export function useRoleShow(id: string): {
       }
     } catch (loadError) {
       setError(
-        loadError instanceof Error ? loadError.message : 'An unexpected error occurred while loading the role.'
+        loadError instanceof Error
+          ? loadError.message
+          : 'An unexpected error occurred while loading the role.'
       )
       setRole(null)
     } finally {

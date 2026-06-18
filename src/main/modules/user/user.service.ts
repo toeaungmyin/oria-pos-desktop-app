@@ -1,9 +1,21 @@
 import type { z } from 'zod'
 
-import type { CheckUsernamePayload, StoreUserPayload, UpdateUserPayload, UserDTO, UserIndexPayload, PaginatedUsers } from '@shared/user/types'
+import type {
+  CheckUsernamePayload,
+  StoreUserPayload,
+  UpdateUserPayload,
+  UserDTO,
+  UserIndexPayload,
+  PaginatedUsers
+} from '@shared/user/types'
 import { hashPassword } from '../../core/password'
 import type { IUserRepository } from './user.repository'
-import { checkUsernameSchema, storeUserSchema, updateUserSchema, userIdSchema } from './user.schemas'
+import {
+  checkUsernameSchema,
+  storeUserSchema,
+  updateUserSchema,
+  userIdSchema
+} from './user.schemas'
 
 export class ValidationError extends Error {
   constructor(message: string) {

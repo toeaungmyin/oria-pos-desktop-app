@@ -35,7 +35,9 @@ export function useRoleUpdate(): {
       return response
     } catch (updateError) {
       const message =
-        updateError instanceof Error ? updateError.message : 'An unexpected error occurred while updating the role.'
+        updateError instanceof Error
+          ? updateError.message
+          : 'An unexpected error occurred while updating the role.'
       setError(message)
       return { success: false as const, error: message, code: 'UNKNOWN' as const }
     } finally {

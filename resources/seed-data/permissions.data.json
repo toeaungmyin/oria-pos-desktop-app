@@ -1,14 +1,14 @@
 [
-  { "name": "user.index",       "description": "View the user roster." },
-  { "name": "user.create",      "description": "Create new user accounts." },
-  { "name": "user.update",      "description": "Update existing user accounts." },
-  { "name": "user.delete",      "description": "Remove user accounts." },
-  { "name": "role.index",       "description": "View roles and their permissions." },
-  { "name": "role.create",      "description": "Create new roles." },
-  { "name": "role.update",      "description": "Update roles and permission assignments." },
-  { "name": "role.delete",      "description": "Remove roles." },
+  { "name": "user.index", "description": "View the user roster." },
+  { "name": "user.create", "description": "Create new user accounts." },
+  { "name": "user.update", "description": "Update existing user accounts." },
+  { "name": "user.delete", "description": "Remove user accounts." },
+  { "name": "role.index", "description": "View roles and their permissions." },
+  { "name": "role.create", "description": "Create new roles." },
+  { "name": "role.update", "description": "Update roles and permission assignments." },
+  { "name": "role.delete", "description": "Remove roles." },
   { "name": "permission.index", "description": "View permission definitions." },
-  { "name": "permission.create","description": "Create new permissions." },
-  { "name": "permission.update","description": "Update permission definitions." },
-  { "name": "permission.delete","description": "Remove permissions." }
+  { "name": "permission.create", "description": "Create new permissions." },
+  { "name": "permission.update", "description": "Update permission definitions." },
+  { "name": "permission.delete", "description": "Remove permissions." }
 ]

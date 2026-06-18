@@ -18,7 +18,7 @@ model User {
   phone_number  String?    @unique
   password      String
   last_login_at DateTime?
-  
+
   mfa_enabled   Boolean    @default(false)
   mfa_secret    String?
 
@@ -93,45 +93,45 @@ model Settings {
 
 /// 1. Product (Acts as the Parent/Template model)
 model Product {
-  id              String           @id @default(uuid())
-  name            String           // e.g., "Classic Crewneck T-Shirt"
+  id              String                @id @default(uuid())
+  name            String                // e.g., "Classic Crewneck T-Shirt"
   description     String?
-  status          String           @default("ACTIVE") // Valid values: ACTIVE, INACTIVE, DRAFT
-  tax_rate        Float            @default(0.00) // Percentage rate (e.g. 8.25 for 8.25%)
-  unit_of_measure String           // e.g., "pcs", "kg", "box"
-  created_at      DateTime         @default(now())
-  updated_at      DateTime         @updatedAt
+  status          String                @default("ACTIVE") // Valid values: ACTIVE, INACTIVE, DRAFT
+  tax_rate        Float                 @default(5.00) // Percentage rate (e.g. 8.25 for 8.25%)
+  unit_of_measure String                // e.g., "pcs", "kg", "box"
+  created_at      DateTime              @default(now())
+  updated_at      DateTime              @updatedAt
   deleted_at      DateTime?
 
   // Relationships
   category_id     String
-  category        Category         @relation(fields: [category_id], references: [id])
-  
+  category        Category              @relation(fields: [category_id], references: [id])
+
   variants        ProductVariant[]
+  attribute_keys  ProductAttributeKey[]
 
   @@index([category_id])
 }
 
 /// 1b. Product Variant (The actual sellable/inventory-tracked object)
 model ProductVariant {
-  id              String              @id @default(uuid())
-  sku             String              // Business uniqueness validated at app-level (or via partial DB index)
-  variant_name    String?             // e.g., "Black / Medium" (Generated helper string)
+  id              String                         @id @default(uuid())
+  sku             String                         // Business uniqueness validated at app-level (or via partial DB index)
 
   // Pricing values are stored as integers in the lowest currency subunit (cents)
   selling_price   Int
-  cost_price      Int 
-  
-  created_at      DateTime            @default(now())
-  updated_at      DateTime            @updatedAt
+  cost_price      Int
+
+  created_at      DateTime                       @default(now())
+  updated_at      DateTime                       @updatedAt
   deleted_at      DateTime?
 
   // Relationships
   product_id      String
-  product         Product             @relation(fields: [product_id], references: [id], onDelete: Cascade)
-  
-  // Dynamic Option Relationships
-  assigned_attributes AssignedAttribute[]
+  product         Product                        @relation(fields: [product_id], references: [id], onDelete: Cascade)
+
+  // Product-scoped attribute values (free-text per key)
+  attribute_values ProductVariantAttributeValue[]
 
   // All tracking/transaction links point to the ProductVariant
   barcodes        BarcodeMapping[]
@@ -145,50 +145,40 @@ model ProductVariant {
   @@index([product_id])
 }
 
-/// 1c. Attribute Key (Represents the concept, e.g., "Color", "Storage", "Size")
-model AttributeKey {
-  id              String           @id @default(uuid())
-  name            String           // e.g., "Storage" (Uniqueness validated at app-level due to soft deletes)
-  created_at      DateTime         @default(now())
-  updated_at      DateTime         @updatedAt
-  deleted_at      DateTime?
+/// 1c. Product-scoped Attribute Key (e.g., "Size" or "Color" on a specific product)
+model ProductAttributeKey {
+  id         String   @id @default(uuid())
+  name       String   // e.g., "Size"
+  position   Int      @default(0) // display order in variant table columns
 
-  values          AttributeValue[]
+  product_id String
+  product    Product  @relation(fields: [product_id], references: [id], onDelete: Cascade)
 
-  @@index([name])
+  values     ProductVariantAttributeValue[]
+
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
+
+  @@index([product_id])
 }
 
-/// 1d. Attribute Value (Represents the concrete options, e.g., "128GB", "Red", "XL")
-model AttributeValue {
+/// 1d. Free-text attribute value per variant per key (e.g., "XL" for Size on variant SHIRT-XL)
+model ProductVariantAttributeValue {
   id               String              @id @default(uuid())
-  value            String              // e.g., "256GB"
-  
+  value            String              // e.g., "XL" or "Red"
+
+  variant_id       String
+  variant          ProductVariant      @relation(fields: [variant_id], references: [id], onDelete: Cascade)
+
   attribute_key_id String
-  attribute_key    AttributeKey        @relation(fields: [attribute_key_id], references: [id], onDelete: Cascade)
-  
-  created_at       DateTime            @default(now())
-  updated_at       DateTime            @updatedAt
-  deleted_at       DateTime?
+  attribute_key    ProductAttributeKey @relation(fields: [attribute_key_id], references: [id], onDelete: Cascade)
 
-  assigned_to      AssignedAttribute[]
+  created_at DateTime @default(now())
+  updated_at DateTime @updatedAt
 
-  @@index([attribute_key_id])
-}
-
-/// 1e. Assigned Attribute (Join table linking a ProductVariant to its specific AttributeValues)
-model AssignedAttribute {
-  variant_id         String
-  attribute_value_id String
-  created_at         DateTime       @default(now())
-  updated_at         DateTime       @updatedAt
-  deleted_at         DateTime?
-
-  variant            ProductVariant @relation(fields: [variant_id], references: [id], onDelete: Cascade)
-  attribute_value    AttributeValue @relation(fields: [attribute_value_id], references: [id], onDelete: Cascade)
-
-  @@id([variant_id, attribute_value_id])
+  @@unique([variant_id, attribute_key_id])
   @@index([variant_id])
-  @@index([attribute_value_id])
+  @@index([attribute_key_id])
 }
 
 /// 2. Category (Hierarchical grouping)
@@ -409,4 +399,3 @@ model BarcodeMapping {
   @@index([barcode])
   @@index([variant_id])
 }
-

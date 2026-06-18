@@ -21,13 +21,7 @@ function UserManagement(): React.ReactNode {
   const sortBy = sorting[0]?.id
   const sortOrder = sorting[0]?.desc ? ('desc' as const) : ('asc' as const)
 
-  const {
-    users,
-    total,
-    isLoading,
-    error,
-    refresh
-  } = useUsers({
+  const { users, total, isLoading, error, refresh } = useUsers({
     search: debouncedSearch,
     page: pagination.pageIndex + 1,
     pageSize: pagination.pageSize,

@@ -57,11 +57,7 @@ function CreatePermissionForm(): React.ReactNode {
           </Alert>
         ) : null}
 
-        <form
-          id={FORM_ID}
-          className="flex flex-col gap-6"
-          onSubmit={(e) => void handleSubmit(e)}
-        >
+        <form id={FORM_ID} className="flex flex-col gap-6" onSubmit={(e) => void handleSubmit(e)}>
           <FieldGroup className="grid gap-6 sm:grid-cols-2">
             <Controller
               name="name"

@@ -4,10 +4,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { Controller, useForm } from 'react-hook-form'
 import { LoaderCircle } from 'lucide-react'
 
-import {
-  createRoleFormSchema,
-  type CreateRoleFormValues
-} from '@shared/role/schemas'
+import { createRoleFormSchema, type CreateRoleFormValues } from '@shared/role/schemas'
 import type { RoleDTO } from '@shared/role/types'
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
@@ -87,7 +84,11 @@ function EditRoleForm({ role }: EditRoleFormProps): React.ReactNode {
           </Alert>
         ) : null}
 
-        <form id="edit-role-form" className="flex flex-col gap-6" onSubmit={(e) => void handleSubmit(e)}>
+        <form
+          id="edit-role-form"
+          className="flex flex-col gap-6"
+          onSubmit={(e) => void handleSubmit(e)}
+        >
           <FieldGroup className="grid gap-6 sm:grid-cols-2">
             <Controller
               name="name"

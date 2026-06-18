@@ -17,7 +17,12 @@ import {
   type DisableMfaPayload,
   type DisableMfaResponse
 } from '@shared/auth/types'
-import { AuthService, InvalidCredentialsError, ValidationError, MfaVerificationError } from './auth.service'
+import {
+  AuthService,
+  InvalidCredentialsError,
+  ValidationError,
+  MfaVerificationError
+} from './auth.service'
 
 function toFailure(error: unknown, fallbackMessage: string) {
   if (error instanceof ValidationError) {

@@ -19,10 +19,7 @@ import { useDebounce } from '@renderer/hooks/use-debounce'
 import { CategoriesTable } from './components'
 import { CategoryForm } from './components/form'
 import { useCategoryStore, useCategories } from './hooks'
-import {
-  mapCategoryFormToStorePayload,
-  type CategoryFormValues
-} from '@shared/category/schemas'
+import { mapCategoryFormToStorePayload, type CategoryFormValues } from '@shared/category/schemas'
 
 function CategoryWorkspace(): React.ReactNode {
   const [addOpen, setAddOpen] = React.useState(false)
@@ -36,13 +33,7 @@ function CategoryWorkspace(): React.ReactNode {
   const sortOrder = sorting[0]?.desc ? ('desc' as const) : ('asc' as const)
 
   // Load categories list for dropdown and table population using debounced database search
-  const {
-    categories,
-    total,
-    isLoading,
-    error,
-    refresh
-  } = useCategories({
+  const { categories, total, isLoading, error, refresh } = useCategories({
     search: debouncedSearch,
     page: pagination.pageIndex + 1,
     pageSize: pagination.pageSize,

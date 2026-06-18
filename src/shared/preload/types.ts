@@ -58,6 +58,17 @@ import type {
   UpdateCategoryPayload,
   UpdateCategoryResponse
 } from '../category/types'
+import type {
+  ProductDeleteResponse,
+  ProductIndexPayload,
+  ProductIndexResponse,
+  ProductShowPayload,
+  ProductShowResponse,
+  StoreProductPayload,
+  StoreProductResponse,
+  UpdateProductPayload,
+  UpdateProductResponse
+} from '../product/types'
 
 /** Typed preload bridge surface exposed via contextBridge. */
 export type PreloadApi = {
@@ -99,5 +110,12 @@ export type PreloadApi = {
     store: (payload: StoreCategoryPayload) => Promise<StoreCategoryResponse>
     update: (payload: UpdateCategoryPayload) => Promise<UpdateCategoryResponse>
     delete: (payload: CategoryShowPayload) => Promise<CategoryDeleteResponse>
+  }
+  product: {
+    index: (payload?: ProductIndexPayload) => Promise<ProductIndexResponse>
+    show: (payload: ProductShowPayload) => Promise<ProductShowResponse>
+    store: (payload: StoreProductPayload) => Promise<StoreProductResponse>
+    update: (payload: UpdateProductPayload) => Promise<UpdateProductResponse>
+    delete: (payload: ProductShowPayload) => Promise<ProductDeleteResponse>
   }
 }

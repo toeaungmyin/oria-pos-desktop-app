@@ -1,9 +1,5 @@
 import { SettingNavCard } from './nav-card'
-import {
-  SETTING_MODULES,
-  SETTING_MODULE_CATEGORIES,
-  type SettingModuleCategory
-} from '../modules'
+import { SETTING_MODULES, SETTING_MODULE_CATEGORIES, type SettingModuleCategory } from '../modules'
 
 type SettingModuleGridProps = {
   category: SettingModuleCategory

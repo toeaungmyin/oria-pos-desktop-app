@@ -24,10 +24,7 @@ import {
 
 import { useCategoryDelete, useCategoryUpdate } from '../hooks'
 import { CategoryForm } from './form'
-import {
-  mapCategoryFormToUpdatePayload,
-  type CategoryFormValues
-} from '@shared/category/schemas'
+import { mapCategoryFormToUpdatePayload, type CategoryFormValues } from '@shared/category/schemas'
 
 type CategoryRowActionsProps = {
   category: CategoryDTO
@@ -43,8 +40,18 @@ export function CategoryRowActions({
   const [deleteOpen, setDeleteOpen] = React.useState(false)
   const [editOpen, setEditOpen] = React.useState(false)
 
-  const { remove, error: deleteError, isLoading: isDeleting, reset: resetDelete } = useCategoryDelete()
-  const { update, error: editError, isLoading: isUpdating, reset: resetUpdate } = useCategoryUpdate()
+  const {
+    remove,
+    error: deleteError,
+    isLoading: isDeleting,
+    reset: resetDelete
+  } = useCategoryDelete()
+  const {
+    update,
+    error: editError,
+    isLoading: isUpdating,
+    reset: resetUpdate
+  } = useCategoryUpdate()
 
   const handleDeleteOpenChange = (open: boolean): void => {
     setDeleteOpen(open)
@@ -151,7 +158,8 @@ export function CategoryRowActions({
           <DialogHeader>
             <DialogTitle>Remove this category?</DialogTitle>
             <DialogDescription>
-              "{category.name}" will be soft-deleted. This cannot be undone if it has active subcategories or products.
+              "{category.name}" will be soft-deleted. This cannot be undone if it has active
+              subcategories or products.
             </DialogDescription>
           </DialogHeader>
 

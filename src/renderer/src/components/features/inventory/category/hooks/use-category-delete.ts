@@ -47,7 +47,9 @@ export function useCategoryDelete(): {
       return response
     } catch (error) {
       const message =
-        error instanceof Error ? error.message : 'An unexpected error occurred while deleting the category.'
+        error instanceof Error
+          ? error.message
+          : 'An unexpected error occurred while deleting the category.'
       const response = {
         success: false as const,
         error: message,

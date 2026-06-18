@@ -19,10 +19,7 @@ export const usernameFieldSchema = z
 export const optionalEmailFieldSchema = z
   .string()
   .trim()
-  .refine(
-    (value) => value === '' || z.email().safeParse(value).success,
-    'Email format is invalid.'
-  )
+  .refine((value) => value === '' || z.email().safeParse(value).success, 'Email format is invalid.')
   .transform((value) => (value === '' ? null : value))
 
 export const optionalPhoneFieldSchema = z
@@ -112,10 +109,7 @@ export const editUserFormSchema = z.object({
     .refine((value) => value === '' || value.length >= 7, 'Phone number is too short.'),
   password: z
     .string()
-    .refine(
-      (value) => value === '' || value.length >= 8,
-      'Password must be at least 8 characters.'
-    )
+    .refine((value) => value === '' || value.length >= 8, 'Password must be at least 8 characters.')
 })
 
 export type EditUserFormValues = z.infer<typeof editUserFormSchema>
@@ -135,4 +129,3 @@ export function mapEditUserFormToUpdatePayload(
     password: values.password || undefined
   }
 }
-

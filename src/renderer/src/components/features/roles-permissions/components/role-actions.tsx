@@ -94,8 +94,8 @@ function RoleRowActions({ role, onChanged }: RoleRowActionsProps): React.ReactNo
           <DialogHeader>
             <DialogTitle>Remove this role?</DialogTitle>
             <DialogDescription>
-              <span className="text-body-strong text-foreground">{role.name}</span> will be permanently
-              deleted. Users assigned this role may lose access.
+              <span className="text-body-strong text-foreground">{role.name}</span> will be
+              permanently deleted. Users assigned this role may lose access.
             </DialogDescription>
           </DialogHeader>
 

@@ -63,11 +63,7 @@ function PermissionRowActions({
       <div className="flex justify-end">
         <DropdownMenu>
           <DropdownMenuTrigger asChild>
-            <Button
-              size="icon-sm"
-              variant="ghost"
-              aria-label={`Actions for ${permission.name}`}
-            >
+            <Button size="icon-sm" variant="ghost" aria-label={`Actions for ${permission.name}`}>
               <MoreHorizontal />
             </Button>
           </DropdownMenuTrigger>

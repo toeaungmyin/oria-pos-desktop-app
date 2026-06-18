@@ -38,7 +38,9 @@ export const updateRoleSchema = z
       .trim()
       .optional()
       .nullable()
-      .transform((value) => (value === undefined ? undefined : value && value.length > 0 ? value : null)),
+      .transform((value) =>
+        value === undefined ? undefined : value && value.length > 0 ? value : null
+      ),
     permission_ids: rolePermissionIdsSchema.optional()
   })
   .refine(

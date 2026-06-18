@@ -38,7 +38,9 @@ export function useRoleDelete(): {
       return response
     } catch (deleteError) {
       const message =
-        deleteError instanceof Error ? deleteError.message : 'An unexpected error occurred while removing the role.'
+        deleteError instanceof Error
+          ? deleteError.message
+          : 'An unexpected error occurred while removing the role.'
       setError(message)
       return { success: false as const, error: message, code: 'UNKNOWN' as const }
     } finally {

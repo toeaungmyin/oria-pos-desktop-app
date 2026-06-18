@@ -122,7 +122,9 @@ export class SessionStore {
       }
 
       if (!safeStorage.isEncryptionAvailable()) {
-        console.warn('[SessionStore] safeStorage encryption is not available. Sessions not persisted.')
+        console.warn(
+          '[SessionStore] safeStorage encryption is not available. Sessions not persisted.'
+        )
         return
       }
 

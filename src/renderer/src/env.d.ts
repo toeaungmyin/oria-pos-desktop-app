@@ -8,4 +8,3 @@ declare module '@tanstack/react-table' {
     className?: string
   }
 }
-

@@ -40,10 +40,7 @@ function UsersTable({
   total,
   onChanged
 }: UsersTableProps): React.ReactNode {
-  const columns = React.useMemo(
-    () => createUserColumns({ onUserRemoved: onChanged }),
-    [onChanged]
-  )
+  const columns = React.useMemo(() => createUserColumns({ onUserRemoved: onChanged }), [onChanged])
 
   if (isLoading && users.length === 0) {
     return (

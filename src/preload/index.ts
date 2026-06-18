@@ -37,13 +37,19 @@ import {
   type StoreCategoryPayload,
   type UpdateCategoryPayload
 } from '@shared/category/types'
+import {
+  PRODUCT_IPC_CHANNELS,
+  type ProductIndexPayload,
+  type ProductShowPayload,
+  type StoreProductPayload,
+  type UpdateProductPayload
+} from '@shared/product/types'
 import type { PreloadApi } from '@shared/preload/types'
 
 const api: PreloadApi = {
   auth: {
     login: (payload: LoginPayload) => ipcRenderer.invoke(AUTH_IPC_CHANNELS.LOGIN, payload),
-    logout: (payload: SessionTokenPayload) =>
-      ipcRenderer.invoke(AUTH_IPC_CHANNELS.LOGOUT, payload),
+    logout: (payload: SessionTokenPayload) => ipcRenderer.invoke(AUTH_IPC_CHANNELS.LOGOUT, payload),
     me: (payload: SessionTokenPayload) => ipcRenderer.invoke(AUTH_IPC_CHANNELS.ME, payload),
     verifyMfaLogin: (payload: VerifyMfaLoginPayload) =>
       ipcRenderer.invoke(AUTH_IPC_CHANNELS.VERIFY_MFA_LOGIN, payload),
@@ -57,15 +63,11 @@ const api: PreloadApi = {
       ipcRenderer.invoke(AUTH_IPC_CHANNELS.DISABLE_MFA, payload)
   },
   user: {
-    index: (payload?: UserIndexPayload) =>
-      ipcRenderer.invoke(USER_IPC_CHANNELS.INDEX, payload),
+    index: (payload?: UserIndexPayload) => ipcRenderer.invoke(USER_IPC_CHANNELS.INDEX, payload),
     show: (payload: UserShowPayload) => ipcRenderer.invoke(USER_IPC_CHANNELS.SHOW, payload),
-    store: (payload: StoreUserPayload) =>
-      ipcRenderer.invoke(USER_IPC_CHANNELS.STORE, payload),
-    update: (payload: UpdateUserPayload) =>
-      ipcRenderer.invoke(USER_IPC_CHANNELS.UPDATE, payload),
-    delete: (payload: UserShowPayload) =>
-      ipcRenderer.invoke(USER_IPC_CHANNELS.DELETE, payload),
+    store: (payload: StoreUserPayload) => ipcRenderer.invoke(USER_IPC_CHANNELS.STORE, payload),
+    update: (payload: UpdateUserPayload) => ipcRenderer.invoke(USER_IPC_CHANNELS.UPDATE, payload),
+    delete: (payload: UserShowPayload) => ipcRenderer.invoke(USER_IPC_CHANNELS.DELETE, payload),
     checkUsername: (payload: CheckUsernamePayload) =>
       ipcRenderer.invoke(USER_IPC_CHANNELS.CHECK_USERNAME, payload)
   },
@@ -90,14 +92,24 @@ const api: PreloadApi = {
   category: {
     index: (payload?: CategoryIndexPayload) =>
       ipcRenderer.invoke(CATEGORY_IPC_CHANNELS.INDEX, payload),
-    show: (payload: CategoryShowPayload) =>
-      ipcRenderer.invoke(CATEGORY_IPC_CHANNELS.SHOW, payload),
+    show: (payload: CategoryShowPayload) => ipcRenderer.invoke(CATEGORY_IPC_CHANNELS.SHOW, payload),
     store: (payload: StoreCategoryPayload) =>
       ipcRenderer.invoke(CATEGORY_IPC_CHANNELS.STORE, payload),
     update: (payload: UpdateCategoryPayload) =>
       ipcRenderer.invoke(CATEGORY_IPC_CHANNELS.UPDATE, payload),
     delete: (payload: CategoryShowPayload) =>
       ipcRenderer.invoke(CATEGORY_IPC_CHANNELS.DELETE, payload)
+  },
+  product: {
+    index: (payload?: ProductIndexPayload) =>
+      ipcRenderer.invoke(PRODUCT_IPC_CHANNELS.INDEX, payload),
+    show: (payload: ProductShowPayload) => ipcRenderer.invoke(PRODUCT_IPC_CHANNELS.SHOW, payload),
+    store: (payload: StoreProductPayload) =>
+      ipcRenderer.invoke(PRODUCT_IPC_CHANNELS.STORE, payload),
+    update: (payload: UpdateProductPayload) =>
+      ipcRenderer.invoke(PRODUCT_IPC_CHANNELS.UPDATE, payload),
+    delete: (payload: ProductShowPayload) =>
+      ipcRenderer.invoke(PRODUCT_IPC_CHANNELS.DELETE, payload)
   }
 }
 

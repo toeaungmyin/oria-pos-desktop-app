@@ -4,12 +4,12 @@ This project follows a feature-based architecture using Electron, React, TypeScr
 
 ## General Principles
 
-* Use lowercase kebab-case for all file and folder names.
-* Use PascalCase for React component names.
-* Use folders as the primary namespace.
-* Avoid repeating folder names in file names.
-* Prefer short, descriptive names.
-* Use barrel exports (`index.ts`) for public module APIs.
+- Use lowercase kebab-case for all file and folder names.
+- Use PascalCase for React component names.
+- Use folders as the primary namespace.
+- Avoid repeating folder names in file names.
+- Prefer short, descriptive names.
+- Use barrel exports (`index.ts`) for public module APIs.
 
 ---
 
@@ -273,9 +273,9 @@ header/
 Example:
 
 ```ts
-export * from './app';
-export * from './search';
-export * from './user-menu';
+export * from './app'
+export * from './search'
+export * from './user-menu'
 ```
 
 ---
