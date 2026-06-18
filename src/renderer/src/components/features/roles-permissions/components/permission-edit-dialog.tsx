@@ -3,10 +3,10 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
 import { LoaderCircle } from 'lucide-react'
 import { z } from 'zod'
+import { toast } from 'sonner'
 
 import { permissionNameFieldSchema } from '@shared/permission/schemas'
 import type { PermissionDTO } from '@shared/permission/types'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -43,7 +43,7 @@ function PermissionEditDialog({
   onOpenChange,
   onSaved
 }: PermissionEditDialogProps): React.ReactNode {
-  const { update, error, isLoading, reset } = usePermissionUpdate()
+  const { update, isLoading, reset } = usePermissionUpdate()
 
   const form = useForm<EditPermissionFormValues>({
     resolver: zodResolver(editPermissionFormSchema),
@@ -81,6 +81,9 @@ function PermissionEditDialog({
       onOpenChange(false)
       reset()
       onSaved()
+      toast.success('Permission updated successfully.')
+    } else {
+      toast.error(response.error || 'Failed to update permission.')
     }
   })
 
@@ -137,13 +140,6 @@ function PermissionEditDialog({
             />
           </FieldGroup>
         </form>
-
-        {error ? (
-          <Alert variant="destructive">
-            <AlertTitle>Unable to update permission</AlertTitle>
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        ) : null}
 
         <DialogFooter>
           <DialogClose asChild>

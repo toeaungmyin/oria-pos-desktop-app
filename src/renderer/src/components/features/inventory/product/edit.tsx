@@ -1,8 +1,8 @@
 import * as React from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
+import { toast } from 'sonner'
 
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PageHeader } from '@renderer/components/features/design/page-header'
@@ -20,7 +20,13 @@ export function ProductEdit({ productId }: ProductEditProps): React.ReactNode {
   const navigate = useNavigate()
   const { categories } = useCategories({ pageSize: 1000 })
   const { product, error: showError, isLoading: isShowing } = useProductShow({ id: productId })
-  const { update, error: updateError, isLoading: isUpdating } = useProductUpdate()
+  const { update, isLoading: isUpdating } = useProductUpdate()
+
+  React.useEffect(() => {
+    if (showError) {
+      toast.error(showError || 'Unable to load product')
+    }
+  }, [showError])
 
   const handleCancel = (): void => {
     void navigate({ to: '/inventory/products' })
@@ -29,7 +35,10 @@ export function ProductEdit({ productId }: ProductEditProps): React.ReactNode {
   const handleSubmit = async (values: ProductFormValues): Promise<void> => {
     const response = await update(mapProductFormToUpdatePayload(productId, values))
     if (response.success) {
+      toast.success('Product updated successfully.')
       void navigate({ to: '/inventory/products' })
+    } else {
+      toast.error(response.error || 'Failed to update product.')
     }
   }
 
@@ -90,23 +99,15 @@ export function ProductEdit({ productId }: ProductEditProps): React.ReactNode {
           </div>
         </>
       ) : showError ? (
-        <Alert variant="destructive">
-          <AlertTitle>Unable to load product</AlertTitle>
-          <AlertDescription>{showError}</AlertDescription>
-        </Alert>
+        <div className="rounded-lg border border-border/50 bg-card p-6 text-center text-muted-foreground">
+          Failed to load product details. Please try again.
+        </div>
       ) : defaultValues ? (
         <>
           <PageHeader
             title={`Edit ${product?.name}`}
             description="Modify general configuration, adjust tax levels, and manage SKU variations."
           />
-
-          {updateError && (
-            <Alert variant="destructive" className="max-w-4xl">
-              <AlertTitle>Unable to save changes</AlertTitle>
-              <AlertDescription>{updateError}</AlertDescription>
-            </Alert>
-          )}
 
           <div className="max-w-full rounded-lg border border-border bg-card p-6 shadow-fluent-rest">
             <ProductForm

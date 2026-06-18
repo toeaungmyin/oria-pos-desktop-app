@@ -1,5 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
-import { Database, KeyRound, Receipt, ScrollText, Shield, Store, Users } from 'lucide-react'
+import { Database, KeyRound, Receipt, ScrollText, Shield, Store, Users, Settings } from 'lucide-react'
 
 export type SettingModuleCategory = 'setup' | 'administration' | 'security'
 
@@ -9,7 +9,7 @@ export type SettingModule = {
   description: string
   icon: LucideIcon
   category: SettingModuleCategory
-  to?: '/user-management' | '/roles-permissions' | '/settings/security'
+  to?: '/user-management' | '/roles-permissions' | '/settings/security' | '/settings/configuration'
   enabled: boolean
   badge?: string
 }
@@ -84,6 +84,15 @@ export const SETTING_MODULES: SettingModule[] = [
     category: 'setup',
     enabled: false,
     badge: 'Coming soon'
+  },
+  {
+    id: 'configuration',
+    title: 'Configuration',
+    description: 'App preferences, device integrations, and advanced hardware settings.',
+    icon: Settings,
+    category: 'setup',
+    to: '/settings/configuration',
+    enabled: true
   },
   {
     id: 'backup-restore',

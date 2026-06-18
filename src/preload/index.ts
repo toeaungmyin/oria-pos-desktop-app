@@ -44,6 +44,10 @@ import {
   type StoreProductPayload,
   type UpdateProductPayload
 } from '@shared/product/types'
+import {
+  SETTINGS_IPC_CHANNELS,
+  type UpdateSettingsPayload
+} from '@shared/settings/types'
 import type { PreloadApi } from '@shared/preload/types'
 
 const api: PreloadApi = {
@@ -110,6 +114,11 @@ const api: PreloadApi = {
       ipcRenderer.invoke(PRODUCT_IPC_CHANNELS.UPDATE, payload),
     delete: (payload: ProductShowPayload) =>
       ipcRenderer.invoke(PRODUCT_IPC_CHANNELS.DELETE, payload)
+  },
+  settings: {
+    get: () => ipcRenderer.invoke(SETTINGS_IPC_CHANNELS.GET),
+    update: (payload: UpdateSettingsPayload) =>
+      ipcRenderer.invoke(SETTINGS_IPC_CHANNELS.UPDATE, payload)
   }
 }
 

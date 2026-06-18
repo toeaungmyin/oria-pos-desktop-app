@@ -1,9 +1,9 @@
 import * as React from 'react'
 import { Link } from '@tanstack/react-router'
 import { Copy, LoaderCircle, MoreHorizontal, SquarePen, Trash2 } from 'lucide-react'
+import { toast } from 'sonner'
 
 import type { UserDTO } from '@shared/user/types'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -32,7 +32,7 @@ type UserRowActionsProps = {
 
 function UserRowActions({ user, onRemoved }: UserRowActionsProps): React.ReactNode {
   const [dialogOpen, setDialogOpen] = React.useState(false)
-  const { remove, error, isLoading, removingId, reset } = useUserDelete()
+  const { remove, isLoading, removingId, reset } = useUserDelete()
 
   const displayName = user.name
   const isRemoving = isLoading && removingId === user.id
@@ -51,6 +51,9 @@ function UserRowActions({ user, onRemoved }: UserRowActionsProps): React.ReactNo
       setDialogOpen(false)
       reset()
       onRemoved()
+      toast.success('User removed successfully.')
+    } else {
+      toast.error(response.error || 'Failed to remove user.')
     }
   }
 
@@ -100,13 +103,6 @@ function UserRowActions({ user, onRemoved }: UserRowActionsProps): React.ReactNo
               undone.
             </DialogDescription>
           </DialogHeader>
-
-          {error ? (
-            <Alert variant="destructive">
-              <AlertTitle>Unable to remove user</AlertTitle>
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          ) : null}
 
           <DialogFooter>
             <DialogClose asChild>

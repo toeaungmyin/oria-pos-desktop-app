@@ -5,6 +5,7 @@ import { cn } from '@/lib/utils'
 import { Card } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
+import { useFormatCurrency } from '@/lib/currency'
 
 type ProductCardProps = Omit<React.ComponentProps<typeof Card>, 'onSelect'> & {
   name: string
@@ -31,6 +32,7 @@ function ProductCard({
 }: ProductCardProps) {
   const isOutOfStock = typeof stock === 'number' && stock <= 0
   const isLowStock = typeof stock === 'number' && stock > 0 && stock <= lowStockThreshold
+  const format = useFormatCurrency()
 
   return (
     <Card
@@ -67,8 +69,7 @@ function ProductCard({
         </div>
         <div className="flex items-center justify-between gap-2">
           <span className="text-body-strong text-foreground">
-            {currency}
-            {price.toFixed(2)}
+            {format(price)}
           </span>
           <Button
             size="icon-sm"
@@ -85,3 +86,4 @@ function ProductCard({
 }
 
 export { ProductCard }
+export default ProductCard

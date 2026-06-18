@@ -1,13 +1,5 @@
 [
   {
-    "name": "Super Admin",
-    "username": "superadmin",
-    "password": "ChangeMe123!",
-    "email": null,
-    "phone_number": null,
-    "roleNames": ["super-admin"]
-  },
-  {
     "name": "Aung Kyaw Zin",
     "username": "aungkyawzin",
     "password": "DevSeed@2024",

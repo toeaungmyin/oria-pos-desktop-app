@@ -1,7 +1,7 @@
 import * as React from 'react'
-import { Package, PackagePlus, LoaderCircle } from 'lucide-react'
+import { Package, PackagePlus } from 'lucide-react'
+import { toast } from 'sonner'
 
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { DataTable } from '@/components/ui/data-table'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -42,6 +42,12 @@ export function ProductsTable({
 
   const [hasLoadedOnce, setHasLoadedOnce] = React.useState(false)
 
+  React.useEffect(() => {
+    if (error) {
+      toast.error(error || 'Unable to load products')
+    }
+  }, [error])
+
   if (!isLoading && !error && !hasLoadedOnce) {
     setHasLoadedOnce(true)
   }
@@ -67,25 +73,10 @@ export function ProductsTable({
     )
   }
 
-  if (error) {
-    return (
-      <Alert variant="destructive">
-        <AlertTitle>Unable to load products</AlertTitle>
-        <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <span>{error}</span>
-          <Button variant="outline" size="sm" onClick={onChanged}>
-            <LoaderCircle className={isLoading ? 'animate-spin' : undefined} />
-            Try again
-          </Button>
-        </AlertDescription>
-      </Alert>
-    )
-  }
-
   return (
     <DataTable
       columns={columns}
-      data={products}
+      data={error ? [] : products}
       enableSearch
       searchPlaceholder="Search products or variant SKUs"
       searchQuery={searchQuery}
@@ -96,19 +87,23 @@ export function ProductsTable({
       pagination={pagination}
       onPaginationChange={onPaginationChange}
       pageCount={Math.ceil(total / pagination.pageSize)}
-      emptyMessage="No products match your search."
+      emptyMessage={error ? 'Failed to load products.' : 'No products match your search.'}
       emptyContent={
         <EmptyState
           className="rounded-none border-0 border-dashed bg-transparent py-10 shadow-none"
           icon={Package}
-          title="No products yet"
-          description="Create your first product template and variants to manage catalog item stock."
+          title={error ? 'Failed to load' : 'No products yet'}
+          description={error ? 'An error occurred while fetching products.' : 'Create your first product template and variants to manage catalog item stock.'}
           action={
-            <Button size="sm" asChild>
-              <Link to="/inventory/products/create">
-                <PackagePlus />
-                Create product
-              </Link>
+            <Button size="sm" asChild={!error} onClick={error ? onChanged : undefined}>
+              {error ? (
+                'Try again'
+              ) : (
+                <Link to="/inventory/products/create">
+                  <PackagePlus />
+                  Create product
+                </Link>
+              )}
             </Button>
           }
         />

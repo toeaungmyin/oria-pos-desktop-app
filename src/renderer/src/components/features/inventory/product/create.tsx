@@ -1,8 +1,8 @@
 import * as React from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
+import { toast } from 'sonner'
 
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { PageHeader } from '@renderer/components/features/design/page-header'
 import { useCategories } from '../category/hooks/use-categories'
@@ -13,7 +13,7 @@ import { mapProductFormToStorePayload, type ProductFormValues } from '@shared/pr
 export function ProductCreate(): React.ReactNode {
   const navigate = useNavigate()
   const { categories } = useCategories({ pageSize: 1000 })
-  const { store, error: storeError, isLoading: isStoring } = useProductStore()
+  const { store, isLoading: isStoring } = useProductStore()
 
   const handleCancel = (): void => {
     void navigate({ to: '/inventory/products' })
@@ -22,7 +22,10 @@ export function ProductCreate(): React.ReactNode {
   const handleSubmit = async (values: ProductFormValues): Promise<void> => {
     const response = await store(mapProductFormToStorePayload(values))
     if (response.success) {
+      toast.success('Product created successfully.')
       void navigate({ to: '/inventory/products' })
+    } else {
+      toast.error(response.error || 'Failed to create product.')
     }
   }
 
@@ -37,13 +40,6 @@ export function ProductCreate(): React.ReactNode {
         title="Create product"
         description="Add a new catalog product template and configure its sellable stock attributes."
       />
-
-      {storeError && (
-        <Alert variant="destructive" className="max-w-4xl">
-          <AlertTitle>Unable to create product</AlertTitle>
-          <AlertDescription>{storeError}</AlertDescription>
-        </Alert>
-      )}
 
       <div className="max-w-full rounded-lg border border-border bg-card p-6 shadow-fluent-rest">
         <ProductForm

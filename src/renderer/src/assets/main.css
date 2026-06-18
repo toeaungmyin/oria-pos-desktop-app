@@ -285,3 +285,17 @@
     @apply font-sans;
   }
 }
+
+/* Custom layout spacing for Sonner toasts to prevent icon/text overlap */
+[data-sonner-toast] {
+  padding-left: 56px !important;
+  padding-top: 20px !important;
+  padding-bottom: 20px !important;
+}
+
+[data-sonner-toast] [data-icon] {
+  left: 24px !important;
+  position: absolute !important;
+  top: 50% !important;
+  transform: translateY(-50%) !important;
+}

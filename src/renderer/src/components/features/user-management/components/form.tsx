@@ -3,13 +3,13 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
 import { Controller, useForm } from 'react-hook-form'
 import { Check, CheckCircle, Copy, Eye, EyeOff, LoaderCircle } from 'lucide-react'
+import { toast } from 'sonner'
 
 import {
   createUserFormSchema,
   mapCreateUserFormToStorePayload,
   type CreateUserFormValues
 } from '@shared/user/schemas'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
@@ -105,7 +105,7 @@ function generatePassword(length = 8): string {
 /** Form for creating a new user account via the user module store API. */
 function CreateForm(): React.ReactNode {
   const navigate = useNavigate()
-  const { store, error, isLoading, reset } = useUserStore()
+  const { store, isLoading, reset } = useUserStore()
   const usernameManuallyEdited = React.useRef(false)
   const [showPassword, setShowPassword] = React.useState(false)
   const [passwordCopied, setPasswordCopied] = React.useState(false)
@@ -183,7 +183,10 @@ function CreateForm(): React.ReactNode {
     const response = await store(mapCreateUserFormToStorePayload(values))
 
     if (response.success) {
+      toast.success('User created successfully.')
       navigate({ to: '/user-management' })
+    } else {
+      toast.error(response.error || 'Failed to create user.')
     }
   }
 
@@ -204,13 +207,6 @@ function CreateForm(): React.ReactNode {
           className="flex flex-col gap-6"
           noValidate
         >
-          {error ? (
-            <Alert variant="destructive">
-              <AlertTitle>Unable to create user</AlertTitle>
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          ) : null}
-
           <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Controller
               name="name"

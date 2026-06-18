@@ -1,8 +1,8 @@
 import * as React from 'react'
 import { Link } from '@tanstack/react-router'
 import { ArrowLeft, FolderPlus } from 'lucide-react'
+import { toast } from 'sonner'
 
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { PageHeader } from '@renderer/components/features/design/page-header'
 import {
@@ -44,7 +44,7 @@ function CategoryWorkspace(): React.ReactNode {
   // Load a separate full categories list for the parent dropdown populating (unpaginated/large page size)
   const { categories: allCategories } = useCategories({ pageSize: 1000 })
 
-  const { store, error: storeError, isLoading: isStoring, reset: resetStore } = useCategoryStore()
+  const { store, isLoading: isStoring, reset: resetStore } = useCategoryStore()
 
   const handleAddOpenChange = (open: boolean): void => {
     setAddOpen(open)
@@ -58,6 +58,9 @@ function CategoryWorkspace(): React.ReactNode {
       setAddOpen(false)
       resetStore()
       void refresh()
+      toast.success('Category created successfully.')
+    } else {
+      toast.error(response.error || 'Failed to create category.')
     }
   }
 
@@ -106,13 +109,6 @@ function CategoryWorkspace(): React.ReactNode {
               Create a classification and assign parent category hierarchies.
             </DialogDescription>
           </DialogHeader>
-
-          {storeError ? (
-            <Alert variant="destructive">
-              <AlertTitle>Unable to create category</AlertTitle>
-              <AlertDescription>{storeError}</AlertDescription>
-            </Alert>
-          ) : null}
 
           <CategoryForm
             formId="add-category-form"

@@ -3,13 +3,13 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
 import { Controller, useForm } from 'react-hook-form'
 import { LoaderCircle } from 'lucide-react'
+import { toast } from 'sonner'
 
 import {
   createRoleFormSchema,
   mapCreateRoleFormToStorePayload,
   type CreateRoleFormValues
 } from '@shared/role/schemas'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
@@ -29,7 +29,7 @@ const defaultValues: CreateRoleFormValues = {
 
 function CreateRoleForm(): React.ReactNode {
   const navigate = useNavigate()
-  const { store, error, isLoading, reset } = useRoleStore()
+  const { store, isLoading, reset } = useRoleStore()
   const { permissions, isLoading: permissionsLoading } = usePermissions()
 
   const form = useForm<CreateRoleFormValues>({
@@ -57,20 +57,16 @@ function CreateRoleForm(): React.ReactNode {
     const response = await store(mapCreateRoleFormToStorePayload(values))
 
     if (response.success) {
+      toast.success('Role created successfully.')
       void navigate({ to: '/roles-permissions' })
+    } else {
+      toast.error(response.error || 'Failed to create role.')
     }
   })
 
   return (
     <Card className="w-full">
       <CardContent className="pt-6">
-        {error ? (
-          <Alert variant="destructive" className="mb-6">
-            <AlertTitle>Unable to create role</AlertTitle>
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        ) : null}
-
         <form id={FORM_ID} className="flex flex-col gap-6" onSubmit={(e) => void handleSubmit(e)}>
           <FieldGroup className="grid gap-6 sm:grid-cols-2">
             <Controller

@@ -1,9 +1,9 @@
 import * as React from 'react'
 import { Link } from '@tanstack/react-router'
 import { Copy, LoaderCircle, MoreHorizontal, SquarePen, Trash2 } from 'lucide-react'
+import { toast } from 'sonner'
 
 import type { ProductDTO } from '@shared/product/types'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -34,7 +34,6 @@ export function ProductRowActions({ product, onChanged }: ProductRowActionsProps
   const [deleteOpen, setDeleteOpen] = React.useState(false)
   const {
     remove,
-    error: deleteError,
     isLoading: isDeleting,
     reset: resetDelete
   } = useProductDelete()
@@ -50,6 +49,9 @@ export function ProductRowActions({ product, onChanged }: ProductRowActionsProps
       setDeleteOpen(false)
       resetDelete()
       onChanged()
+      toast.success('Product removed successfully.')
+    } else {
+      toast.error(response.error || 'Failed to remove product.')
     }
   }
 
@@ -99,13 +101,6 @@ export function ProductRowActions({ product, onChanged }: ProductRowActionsProps
               undone.
             </DialogDescription>
           </DialogHeader>
-
-          {deleteError ? (
-            <Alert variant="destructive">
-              <AlertTitle>Unable to remove product</AlertTitle>
-              <AlertDescription>{deleteError}</AlertDescription>
-            </Alert>
-          ) : null}
 
           <DialogFooter>
             <DialogClose asChild>

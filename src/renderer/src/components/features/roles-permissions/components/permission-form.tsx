@@ -3,13 +3,13 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
 import { Controller, useForm } from 'react-hook-form'
 import { LoaderCircle } from 'lucide-react'
+import { toast } from 'sonner'
 
 import {
   createPermissionFormSchema,
   mapCreatePermissionFormToStorePayload,
   type CreatePermissionFormValues
 } from '@shared/permission/schemas'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
@@ -27,7 +27,7 @@ const defaultValues: CreatePermissionFormValues = {
 
 function CreatePermissionForm(): React.ReactNode {
   const navigate = useNavigate()
-  const { store, error, isLoading, reset } = usePermissionStore()
+  const { store, isLoading, reset } = usePermissionStore()
 
   const form = useForm<CreatePermissionFormValues>({
     resolver: zodResolver(createPermissionFormSchema),
@@ -43,20 +43,16 @@ function CreatePermissionForm(): React.ReactNode {
     const response = await store(mapCreatePermissionFormToStorePayload(values))
 
     if (response.success) {
+      toast.success('Permission created successfully.')
       void navigate({ to: '/roles-permissions' })
+    } else {
+      toast.error(response.error || 'Failed to create permission.')
     }
   })
 
   return (
     <Card className="w-full">
       <CardContent className="pt-6">
-        {error ? (
-          <Alert variant="destructive" className="mb-6">
-            <AlertTitle>Unable to create permission</AlertTitle>
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        ) : null}
-
         <form id={FORM_ID} className="flex flex-col gap-6" onSubmit={(e) => void handleSubmit(e)}>
           <FieldGroup className="grid gap-6 sm:grid-cols-2">
             <Controller

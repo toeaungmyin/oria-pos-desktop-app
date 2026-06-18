@@ -1,3 +1,4 @@
+import { is } from '@electron-toolkit/utils'
 import type { PrismaClient } from '../../../../generated/prisma/client'
 import { readSeedJson } from '../../core/utils/resource-loader'
 
@@ -32,9 +33,8 @@ async function syncRolePermissions(
 }
 
 /**
- * Idempotently provisions default roles from `resources/seed-data/roles.data.json`
- * and assigns their permissions. Role upserts are grouped into a single Prisma
- * transaction; permission assignments are applied sequentially after.
+ * Idempotently provisions default and dev roles.
+ * Reads both production and dev seed files, and applies dev seeds conditionally.
  *
  * @param prisma             - The active Prisma client passed down from the seed orchestrator.
  * @param permissionIdsByName - `name → id` map produced by `seedPermissions`.
@@ -43,7 +43,13 @@ export async function seedRoles(
   prisma: PrismaClient,
   permissionIdsByName: Map<string, string>
 ): Promise<void> {
-  const definitions = readSeedJson<SeedRoleDefinition[]>('seed-data/roles.data.json')
+  const prodDefinitions = readSeedJson<SeedRoleDefinition[]>('seeds/roles.seed.json')
+  const devDefinitions = readSeedJson<SeedRoleDefinition[]>('seeds/roles.seed.dev.json')
+
+  const definitions = [...prodDefinitions]
+  if (is.dev) {
+    definitions.push(...devDefinitions)
+  }
 
   // Upsert all roles in one transaction.
   const roles = await prisma.$transaction(
@@ -73,5 +79,5 @@ export async function seedRoles(
     await syncRolePermissions(prisma, role.id, permissionIds)
   }
 
-  console.info(`[seed] Ensured ${definitions.length} roles.`)
+  console.info(`[seed] Ensured ${definitions.length} roles (dev: ${is.dev}).`)
 }

@@ -1,8 +1,8 @@
 import * as React from 'react'
 import { Copy, LoaderCircle, MoreHorizontal, SquarePen, Trash2 } from 'lucide-react'
+import { toast } from 'sonner'
 
 import type { PermissionDTO } from '@shared/permission/types'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -37,7 +37,7 @@ function PermissionRowActions({
 }: PermissionRowActionsProps): React.ReactNode {
   const [deleteOpen, setDeleteOpen] = React.useState(false)
   const [editOpen, setEditOpen] = React.useState(false)
-  const { remove, error, isLoading, removingId, reset } = usePermissionDelete()
+  const { remove, isLoading, removingId, reset } = usePermissionDelete()
 
   const isRemoving = isLoading && removingId === permission.id
 
@@ -55,6 +55,9 @@ function PermissionRowActions({
       setDeleteOpen(false)
       reset()
       onChanged()
+      toast.success('Permission removed successfully.')
+    } else {
+      toast.error(response.error || 'Failed to remove permission.')
     }
   }
 
@@ -115,13 +118,6 @@ function PermissionRowActions({
               will be permanently deleted. Roles using this permission will lose the capability.
             </DialogDescription>
           </DialogHeader>
-
-          {error ? (
-            <Alert variant="destructive">
-              <AlertTitle>Unable to remove permission</AlertTitle>
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          ) : null}
 
           <DialogFooter>
             <DialogClose asChild>

@@ -1,7 +1,8 @@
+import * as React from 'react'
 import { Link } from '@tanstack/react-router'
-import { ArrowLeft, LoaderCircle } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
+import { toast } from 'sonner'
 
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -16,6 +17,12 @@ type RoleEditProps = {
 
 function RoleEdit({ id }: RoleEditProps): React.ReactNode {
   const { role, error, isLoading, refresh } = useRoleShow(id)
+
+  React.useEffect(() => {
+    if (error) {
+      toast.error(error || 'Unable to load role')
+    }
+  }, [error])
 
   if (isLoading) {
     return (
@@ -55,16 +62,12 @@ function RoleEdit({ id }: RoleEditProps): React.ReactNode {
           </Link>
         </Button>
 
-        <Alert variant="destructive">
-          <AlertTitle>Unable to load role</AlertTitle>
-          <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <span>{error ?? 'Role not found.'}</span>
-            <Button variant="outline" size="sm" onClick={() => void refresh()}>
-              <LoaderCircle className={isLoading ? 'animate-spin' : undefined} />
-              Try again
-            </Button>
-          </AlertDescription>
-        </Alert>
+        <div className="rounded-lg border border-border/50 bg-card p-6 text-center text-muted-foreground flex flex-col items-center gap-3">
+          <span>Failed to load role details.</span>
+          <Button variant="outline" size="sm" onClick={() => void refresh()}>
+            Try again
+          </Button>
+        </div>
       </div>
     )
   }

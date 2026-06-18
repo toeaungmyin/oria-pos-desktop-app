@@ -86,9 +86,15 @@ model RolePermission {
 /// is upserted once the initial seed run completes successfully, preventing
 /// seeders from executing on every subsequent application boot.
 model Settings {
-  id           String   @id @default("default")
-  isDataSeeded Boolean  @default(false)
-  updatedAt    DateTime @updatedAt
+  id             String    @id @default("default")
+  is_data_seeded Boolean   @default(false)
+  locale         String    @default("en-US")
+  currency       String    @default("MMK")
+  theme          String    @default("system")
+  use_subunits   Boolean   @default(true)
+  created_at     DateTime  @default(now())
+  updated_at     DateTime  @default(now()) @updatedAt
+  deleted_at     DateTime?
 }
 
 /// 1. Product (Acts as the Parent/Template model)

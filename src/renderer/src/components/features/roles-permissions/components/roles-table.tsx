@@ -1,8 +1,8 @@
 import * as React from 'react'
 import { Link } from '@tanstack/react-router'
-import { KeyRound, LoaderCircle, Plus } from 'lucide-react'
+import { KeyRound, Plus } from 'lucide-react'
+import { toast } from 'sonner'
 
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { DataTable } from '@/components/ui/data-table'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -18,6 +18,12 @@ function RolesTable(): React.ReactNode {
     () => createRoleColumns({ onRoleChanged: () => void refresh() }),
     [refresh]
   )
+
+  React.useEffect(() => {
+    if (error) {
+      toast.error(error || 'Unable to load roles')
+    }
+  }, [error])
 
   if (isLoading) {
     return (
@@ -37,40 +43,29 @@ function RolesTable(): React.ReactNode {
     )
   }
 
-  if (error) {
-    return (
-      <Alert variant="destructive">
-        <AlertTitle>Unable to load roles</AlertTitle>
-        <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <span>{error}</span>
-          <Button variant="outline" size="sm" onClick={() => void refresh()}>
-            <LoaderCircle className={isLoading ? 'animate-spin' : undefined} />
-            Try again
-          </Button>
-        </AlertDescription>
-      </Alert>
-    )
-  }
-
   return (
     <DataTable
       columns={columns}
-      data={roles}
+      data={error ? [] : roles}
       enableSearch
       searchPlaceholder="Search roles"
-      emptyMessage="No roles match your search."
+      emptyMessage={error ? 'Failed to load roles.' : 'No roles match your search.'}
       emptyContent={
         <EmptyState
           className="rounded-none border-0 border-dashed bg-transparent py-10 shadow-none"
           icon={KeyRound}
-          title="No roles yet"
-          description="Create your first role to group permissions for your team."
+          title={error ? 'Failed to load' : 'No roles yet'}
+          description={error ? 'An error occurred while fetching roles.' : 'Create your first role to group permissions for your team.'}
           action={
-            <Button size="sm" asChild>
-              <Link to="/roles-permissions/create-role">
-                <Plus />
-                Add role
-              </Link>
+            <Button size="sm" asChild={!error} onClick={error ? () => void refresh() : undefined}>
+              {error ? (
+                'Try again'
+              ) : (
+                <Link to="/roles-permissions/create-role">
+                  <Plus />
+                  Add role
+                </Link>
+              )}
             </Button>
           }
         />

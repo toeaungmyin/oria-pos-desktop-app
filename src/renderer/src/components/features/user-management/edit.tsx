@@ -1,8 +1,8 @@
 import * as React from 'react'
 import { Link } from '@tanstack/react-router'
 import { ArrowLeft } from 'lucide-react'
+import { toast } from 'sonner'
 
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { PageHeader } from '@renderer/components/features/design/page-header'
@@ -17,6 +17,12 @@ type UserEditProps = {
 /** Edit user screen — loads the user by ID and renders the edit form. */
 function UserEdit({ userId }: UserEditProps): React.ReactNode {
   const { user, error, isLoading } = useUserShow({ id: userId })
+
+  React.useEffect(() => {
+    if (error) {
+      toast.error(error || 'Unable to load user')
+    }
+  }, [error])
 
   return (
     <div className="space-y-6">
@@ -49,10 +55,9 @@ function UserEdit({ userId }: UserEditProps): React.ReactNode {
           </div>
         </>
       ) : error ? (
-        <Alert variant="destructive">
-          <AlertTitle>Unable to load user</AlertTitle>
-          <AlertDescription>{error}</AlertDescription>
-        </Alert>
+        <div className="rounded-lg border border-border/50 bg-card p-6 text-center text-muted-foreground">
+          Failed to load user details. Please try again.
+        </div>
       ) : user ? (
         <>
           <PageHeader

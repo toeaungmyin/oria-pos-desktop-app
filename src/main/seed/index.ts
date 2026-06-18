@@ -3,19 +3,19 @@ import { is } from '@electron-toolkit/utils'
 import { DatabaseEngine } from '../core/DatabaseEngine'
 import { seedPermissions } from '../modules/permission/permission.seeder'
 import { seedRoles } from '../modules/role/role.seeder'
-import { seedFakeUsers, seedUsers } from '../modules/user/user.seeder'
+import { seedUsers } from '../modules/user/user.seeder'
+import { seedCategories } from '../modules/category/category.seeder'
+import { seedProducts } from '../modules/product/product.seeder'
 
 /**
  * Runs all database seeders in dependency order:
- *   Permissions → Roles (depends on permissions) → Users (depends on roles)
+ *   Permissions → Roles (depends on permissions) → Users (depends on roles) → Categories → Products
  *
- * Production seed is guarded by `Settings.isDataSeeded` and runs exactly once
+ * Production seed is guarded by `Settings.is_data_seeded` and runs exactly once
  * per database lifecycle.
  *
- * In development, `seedFakeUsers` runs on every boot without a gate — it is
- * naturally idempotent because existing usernames are skipped. This means new
- * mock users added to `users.data.json` appear automatically on the next restart
- * without any manual flag reset.
+ * In development, seeding runs on every boot to keep mock user credentials
+ * and assignments synced idempotently.
  *
  * On failure the error propagates so the app boot fails loudly rather than
  * silently continuing with a partially seeded database.
@@ -26,28 +26,30 @@ export async function runSeeders(): Promise<void> {
   // ── Production seed (runs once per database lifecycle) ──────────────────
   const settings = await prisma.settings.findUnique({ where: { id: 'default' } })
 
-  if (!settings?.isDataSeeded) {
+  if (!settings?.is_data_seeded) {
     console.info('[seed] Seeding database for the first time...')
 
     const permissionIdsByName = await seedPermissions(prisma)
     await seedRoles(prisma, permissionIdsByName)
     await seedUsers(prisma)
+    await seedCategories(prisma)
+    await seedProducts(prisma)
 
     await prisma.settings.upsert({
       where: { id: 'default' },
-      update: { isDataSeeded: true },
-      create: { id: 'default', isDataSeeded: true }
+      update: { is_data_seeded: true },
+      create: { id: 'default', is_data_seeded: true }
     })
 
     console.info('[seed] Database seeded successfully.')
   } else {
-    console.info('[seed] Database already seeded. Skipping.')
-  }
+    console.info('[seed] Database already seeded. Skipping initial seed.')
 
-  // ── Development fake-user seed (every boot, dev only) ───────────────────
-  if (!is.dev) {
-    return
+    // In development, run seeds on boot to sync mock entries automatically
+    if (is.dev) {
+      await seedUsers(prisma)
+      await seedCategories(prisma)
+      await seedProducts(prisma)
+    }
   }
-
-  await seedFakeUsers(prisma)
 }

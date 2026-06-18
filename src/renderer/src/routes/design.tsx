@@ -91,6 +91,7 @@ import { StatusIndicator } from '@renderer/components/features/design/status-ind
 import { EmptyState } from '@renderer/components/features/design/empty-state'
 import { ProductCard } from '@renderer/components/features/design/product-card'
 import { OrderSummary, type OrderLine } from '@renderer/components/features/design/order-summary'
+import { useFormatCurrency } from '@/lib/currency'
 
 export const Route = createFileRoute('/design')({
   component: DesignShowcase
@@ -474,6 +475,7 @@ function FormsSection(): React.ReactNode {
 }
 
 function CardsSection(): React.ReactNode {
+  const format = useFormatCurrency()
   return (
     <Section
       id="cards"
@@ -483,7 +485,7 @@ function CardsSection(): React.ReactNode {
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <StatCard
           label="Today's sales"
-          value="$3,248.50"
+          value={format(3248.5)}
           icon={BarChart3}
           trend={{ value: '12.4%', direction: 'up' }}
           hint="vs yesterday"
@@ -497,7 +499,7 @@ function CardsSection(): React.ReactNode {
         />
         <StatCard
           label="Avg. order value"
-          value="$22.88"
+          value={format(22.88)}
           icon={ShoppingCart}
           trend={{ value: '1.8%', direction: 'down' }}
           hint="vs yesterday"
@@ -519,15 +521,15 @@ function CardsSection(): React.ReactNode {
           <CardContent className="space-y-2 text-sm">
             <div className="flex justify-between">
               <span className="text-muted-foreground">Opening float</span>
-              <span className="tabular-nums">$200.00</span>
+              <span className="tabular-nums">{format(200)}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">Cash sales</span>
-              <span className="tabular-nums">$612.40</span>
+              <span className="tabular-nums">{format(612.4)}</span>
             </div>
             <div className="flex justify-between">
               <span className="text-muted-foreground">Expected drawer</span>
-              <span className="font-medium tabular-nums">$812.40</span>
+              <span className="font-medium tabular-nums">{format(812.4)}</span>
             </div>
           </CardContent>
           <CardFooter className="gap-2 border-t">
@@ -579,6 +581,7 @@ function statusBadge(status: string): React.ReactNode {
 }
 
 function TablesSection(): React.ReactNode {
+  const format = useFormatCurrency()
   return (
     <Section
       id="tables"
@@ -604,7 +607,7 @@ function TablesSection(): React.ReactNode {
                 <TableCell className="font-medium">{t.id}</TableCell>
                 <TableCell>{t.customer}</TableCell>
                 <TableCell className="text-right tabular-nums">{t.items}</TableCell>
-                <TableCell className="text-right tabular-nums">${t.total.toFixed(2)}</TableCell>
+                <TableCell className="text-right tabular-nums">{format(t.total)}</TableCell>
                 <TableCell>{t.method}</TableCell>
                 <TableCell>{statusBadge(t.status)}</TableCell>
                 <TableCell>
@@ -826,6 +829,7 @@ function StatusSection(): React.ReactNode {
 }
 
 function AlertsSection(): React.ReactNode {
+  const format = useFormatCurrency()
   return (
     <Section
       id="alerts"
@@ -843,7 +847,7 @@ function AlertsSection(): React.ReactNode {
         <Alert variant="success">
           <CheckCircle2 />
           <AlertTitle>Payment received</AlertTitle>
-          <AlertDescription>Order #1042 was charged $18.40 to card.</AlertDescription>
+          <AlertDescription>Order #1042 was charged {format(18.4)} to card.</AlertDescription>
         </Alert>
         <Alert variant="warning">
           <TriangleAlert />

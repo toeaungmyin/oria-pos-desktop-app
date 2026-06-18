@@ -1,8 +1,8 @@
 import * as React from 'react'
 import { Link } from '@tanstack/react-router'
-import { LoaderCircle, Plus, Shield } from 'lucide-react'
+import { Plus, Shield } from 'lucide-react'
+import { toast } from 'sonner'
 
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { DataTable } from '@/components/ui/data-table'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -18,6 +18,12 @@ function PermissionsTable(): React.ReactNode {
     () => createPermissionColumns({ onPermissionChanged: () => void refresh() }),
     [refresh]
   )
+
+  React.useEffect(() => {
+    if (error) {
+      toast.error(error || 'Unable to load permissions')
+    }
+  }, [error])
 
   if (isLoading) {
     return (
@@ -37,40 +43,29 @@ function PermissionsTable(): React.ReactNode {
     )
   }
 
-  if (error) {
-    return (
-      <Alert variant="destructive">
-        <AlertTitle>Unable to load permissions</AlertTitle>
-        <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <span>{error}</span>
-          <Button variant="outline" size="sm" onClick={() => void refresh()}>
-            <LoaderCircle className={isLoading ? 'animate-spin' : undefined} />
-            Try again
-          </Button>
-        </AlertDescription>
-      </Alert>
-    )
-  }
-
   return (
     <DataTable
       columns={columns}
-      data={permissions}
+      data={error ? [] : permissions}
       enableSearch
       searchPlaceholder="Search permissions"
-      emptyMessage="No permissions match your search."
+      emptyMessage={error ? 'Failed to load permissions.' : 'No permissions match your search.'}
       emptyContent={
         <EmptyState
           className="rounded-none border-0 border-dashed bg-transparent py-10 shadow-none"
           icon={Shield}
-          title="No permissions yet"
-          description="Define capabilities like user.create before assigning them to roles."
+          title={error ? 'Failed to load' : 'No permissions yet'}
+          description={error ? 'An error occurred while fetching permissions.' : 'Define capabilities like user.create before assigning them to roles.'}
           action={
-            <Button size="sm" asChild>
-              <Link to="/roles-permissions/create-permission">
-                <Plus />
-                Add permission
-              </Link>
+            <Button size="sm" asChild={!error} onClick={error ? () => void refresh() : undefined}>
+              {error ? (
+                'Try again'
+              ) : (
+                <Link to="/roles-permissions/create-permission">
+                  <Plus />
+                  Add permission
+                </Link>
+              )}
             </Button>
           }
         />

@@ -14,6 +14,8 @@ import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field
 import { Input } from '@/components/ui/input'
 import { productVariantFormSchema, type ProductVariantFormValues } from '@shared/product/schemas'
 
+import { useSettingsStore } from '@/stores/settings-store'
+
 type AttributeKeyStub = {
   id: string
   name: string
@@ -36,6 +38,9 @@ export function VariantFormDialog({
   attributeKeys,
   isEditing = false
 }: VariantFormDialogProps): React.ReactNode {
+  const settings = useSettingsStore((state) => state.settings)
+  const currencyCode = settings?.currency ?? 'MMK'
+
   const buildDefaults = React.useCallback(
     (base?: Partial<ProductVariantFormValues>): ProductVariantFormValues => {
       const existing = base?.attribute_values ?? []
@@ -132,7 +137,7 @@ export function VariantFormDialog({
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="variant-selling-price">Selling price ($)</FieldLabel>
+                    <FieldLabel htmlFor="variant-selling-price">Selling price ({currencyCode})</FieldLabel>
                     <Input
                       id="variant-selling-price"
                       type="number"
@@ -152,7 +157,7 @@ export function VariantFormDialog({
                 control={form.control}
                 render={({ field, fieldState }) => (
                   <Field data-invalid={fieldState.invalid}>
-                    <FieldLabel htmlFor="variant-cost-price">Cost price ($)</FieldLabel>
+                    <FieldLabel htmlFor="variant-cost-price">Cost price ({currencyCode})</FieldLabel>
                     <Input
                       id="variant-cost-price"
                       type="number"
@@ -167,6 +172,7 @@ export function VariantFormDialog({
                 )}
               />
             </div>
+
           </FieldGroup>
 
           <DialogFooter className="pt-4">

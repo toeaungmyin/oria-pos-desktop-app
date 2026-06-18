@@ -1,7 +1,10 @@
 import * as React from 'react'
 import { useForm, useFieldArray, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Plus, Trash2, Edit, AlertCircle, X } from 'lucide-react'
+import { Plus, Trash2, Edit, X } from 'lucide-react'
+import { useFormatCurrency } from '@/lib/currency'
+import { toast } from 'sonner'
+
 import {
   Dialog,
   DialogContent,
@@ -40,7 +43,6 @@ import {
   SelectTrigger,
   SelectValue
 } from '@/components/ui/select'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Badge } from '@/components/ui/badge'
 import type { CategoryDTO } from '@shared/category/types'
 import { productFormSchema, type ProductFormValues } from '@shared/product/schemas'
@@ -65,10 +67,12 @@ export function ProductForm({
   isLoading,
   categories
 }: ProductFormProps): React.ReactNode {
+  const format = useFormatCurrency()
   const form = useForm<ProductFormValues>({
     resolver: zodResolver(productFormSchema),
     defaultValues
   })
+
 
   const { fields: variantFields, append, remove, update } = useFieldArray({
     control: form.control,
@@ -79,6 +83,14 @@ export function ProductForm({
     control: form.control,
     name: 'attribute_keys'
   })
+
+  const variantsError = form.formState.errors.variants?.message
+
+  React.useEffect(() => {
+    if (variantsError) {
+      toast.error(variantsError)
+    }
+  }, [variantsError])
 
   // ─── Add attribute key dialog ────────────────────────────────────────────────
   const [addKeyDialogOpen, setAddKeyDialogOpen] = React.useState(false)
@@ -374,14 +386,6 @@ export function ProductForm({
               </Button>
             </div>
 
-            {form.formState.errors.variants?.message && (
-              <Alert variant="destructive">
-                <AlertCircle className="size-4" />
-                <AlertTitle>Validation error</AlertTitle>
-                <AlertDescription>{form.formState.errors.variants.message}</AlertDescription>
-              </Alert>
-            )}
-
             <div className="overflow-hidden rounded-lg border border-border bg-card shadow-fluent-rest">
               {variantFields.length === 0 ? (
                 <div className="flex flex-col items-center justify-center p-8 text-center h-[120px]">
@@ -417,11 +421,12 @@ export function ProductForm({
                           </TableCell>
                         ))}
                         <TableCell className="text-right tabular-nums font-normal text-foreground">
-                          ${field.selling_price.toFixed(2)}
+                          {format(field.selling_price)}
                         </TableCell>
                         <TableCell className="text-right tabular-nums text-muted-foreground">
-                          ${field.cost_price.toFixed(2)}
+                          {format(field.cost_price)}
                         </TableCell>
+
                         <TableCell className="pr-6 text-right">
                           <div className="flex justify-end gap-1">
                             <Button
@@ -548,3 +553,4 @@ export function ProductForm({
   )
 }
 export default ProductForm
+

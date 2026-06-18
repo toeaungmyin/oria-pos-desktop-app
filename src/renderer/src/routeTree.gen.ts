@@ -22,6 +22,7 @@ import { Route as RolesPermissionsIndexRouteImport } from './routes/roles-permis
 import { Route as InventoryIndexRouteImport } from './routes/inventory/index'
 import { Route as UserManagementCreateRouteImport } from './routes/user-management/create'
 import { Route as SettingsSecurityRouteImport } from './routes/settings/security'
+import { Route as SettingsConfigurationRouteImport } from './routes/settings/configuration'
 import { Route as RolesPermissionsCreateRoleRouteImport } from './routes/roles-permissions/create-role'
 import { Route as RolesPermissionsCreatePermissionRouteImport } from './routes/roles-permissions/create-permission'
 import { Route as InventoryTransfersRouteImport } from './routes/inventory/transfers'
@@ -101,6 +102,11 @@ const UserManagementCreateRoute = UserManagementCreateRouteImport.update({
 const SettingsSecurityRoute = SettingsSecurityRouteImport.update({
   id: '/security',
   path: '/security',
+  getParentRoute: () => SettingsRouteRoute,
+} as any)
+const SettingsConfigurationRoute = SettingsConfigurationRouteImport.update({
+  id: '/configuration',
+  path: '/configuration',
   getParentRoute: () => SettingsRouteRoute,
 } as any)
 const RolesPermissionsCreateRoleRoute =
@@ -199,6 +205,7 @@ export interface FileRoutesByFullPath {
   '/inventory/transfers': typeof InventoryTransfersRoute
   '/roles-permissions/create-permission': typeof RolesPermissionsCreatePermissionRoute
   '/roles-permissions/create-role': typeof RolesPermissionsCreateRoleRoute
+  '/settings/configuration': typeof SettingsConfigurationRoute
   '/settings/security': typeof SettingsSecurityRoute
   '/user-management/create': typeof UserManagementCreateRoute
   '/inventory/': typeof InventoryIndexRoute
@@ -224,6 +231,7 @@ export interface FileRoutesByTo {
   '/inventory/transfers': typeof InventoryTransfersRoute
   '/roles-permissions/create-permission': typeof RolesPermissionsCreatePermissionRoute
   '/roles-permissions/create-role': typeof RolesPermissionsCreateRoleRoute
+  '/settings/configuration': typeof SettingsConfigurationRoute
   '/settings/security': typeof SettingsSecurityRoute
   '/user-management/create': typeof UserManagementCreateRoute
   '/inventory': typeof InventoryIndexRoute
@@ -255,6 +263,7 @@ export interface FileRoutesById {
   '/inventory/transfers': typeof InventoryTransfersRoute
   '/roles-permissions/create-permission': typeof RolesPermissionsCreatePermissionRoute
   '/roles-permissions/create-role': typeof RolesPermissionsCreateRoleRoute
+  '/settings/configuration': typeof SettingsConfigurationRoute
   '/settings/security': typeof SettingsSecurityRoute
   '/user-management/create': typeof UserManagementCreateRoute
   '/inventory/': typeof InventoryIndexRoute
@@ -287,6 +296,7 @@ export interface FileRouteTypes {
     | '/inventory/transfers'
     | '/roles-permissions/create-permission'
     | '/roles-permissions/create-role'
+    | '/settings/configuration'
     | '/settings/security'
     | '/user-management/create'
     | '/inventory/'
@@ -312,6 +322,7 @@ export interface FileRouteTypes {
     | '/inventory/transfers'
     | '/roles-permissions/create-permission'
     | '/roles-permissions/create-role'
+    | '/settings/configuration'
     | '/settings/security'
     | '/user-management/create'
     | '/inventory'
@@ -342,6 +353,7 @@ export interface FileRouteTypes {
     | '/inventory/transfers'
     | '/roles-permissions/create-permission'
     | '/roles-permissions/create-role'
+    | '/settings/configuration'
     | '/settings/security'
     | '/user-management/create'
     | '/inventory/'
@@ -456,6 +468,13 @@ declare module '@tanstack/react-router' {
       path: '/security'
       fullPath: '/settings/security'
       preLoaderRoute: typeof SettingsSecurityRouteImport
+      parentRoute: typeof SettingsRouteRoute
+    }
+    '/settings/configuration': {
+      id: '/settings/configuration'
+      path: '/configuration'
+      fullPath: '/settings/configuration'
+      preLoaderRoute: typeof SettingsConfigurationRouteImport
       parentRoute: typeof SettingsRouteRoute
     }
     '/roles-permissions/create-role': {
@@ -632,11 +651,13 @@ const RolesPermissionsRouteRouteWithChildren =
   )
 
 interface SettingsRouteRouteChildren {
+  SettingsConfigurationRoute: typeof SettingsConfigurationRoute
   SettingsSecurityRoute: typeof SettingsSecurityRoute
   SettingsIndexRoute: typeof SettingsIndexRoute
 }
 
 const SettingsRouteRouteChildren: SettingsRouteRouteChildren = {
+  SettingsConfigurationRoute: SettingsConfigurationRoute,
   SettingsSecurityRoute: SettingsSecurityRoute,
   SettingsIndexRoute: SettingsIndexRoute,
 }

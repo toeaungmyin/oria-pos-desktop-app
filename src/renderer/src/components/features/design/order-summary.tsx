@@ -4,6 +4,7 @@ import { MinusIcon, PlusIcon, Trash2Icon } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
+import { useFormatCurrency } from '@/lib/currency'
 
 export type OrderLine = {
   id: string
@@ -25,7 +26,7 @@ type OrderSummaryProps = React.ComponentProps<'div'> & {
 function OrderSummary({
   className,
   lines,
-  currency = '$',
+  currency,
   taxRate = 0.08,
   onIncrement,
   onDecrement,
@@ -38,7 +39,8 @@ function OrderSummary({
   const total = subtotal + tax
   const itemCount = lines.reduce((sum, line) => sum + line.quantity, 0)
 
-  const money = (value: number): string => `${currency}${value.toFixed(2)}`
+  const format = useFormatCurrency()
+  const money = (value: number): string => format(value)
 
   return (
     <div data-slot="order-summary" className={cn('flex h-full flex-col', className)} {...props}>
@@ -120,3 +122,4 @@ function OrderSummary({
 }
 
 export { OrderSummary }
+export default OrderSummary

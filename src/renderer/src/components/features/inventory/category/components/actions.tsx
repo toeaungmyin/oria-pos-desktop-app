@@ -1,8 +1,8 @@
 import * as React from 'react'
 import { Copy, LoaderCircle, MoreHorizontal, SquarePen, Trash2 } from 'lucide-react'
+import { toast } from 'sonner'
 
 import type { CategoryDTO } from '@shared/category/types'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -40,18 +40,8 @@ export function CategoryRowActions({
   const [deleteOpen, setDeleteOpen] = React.useState(false)
   const [editOpen, setEditOpen] = React.useState(false)
 
-  const {
-    remove,
-    error: deleteError,
-    isLoading: isDeleting,
-    reset: resetDelete
-  } = useCategoryDelete()
-  const {
-    update,
-    error: editError,
-    isLoading: isUpdating,
-    reset: resetUpdate
-  } = useCategoryUpdate()
+  const { remove, isLoading: isDeleting, reset: resetDelete } = useCategoryDelete()
+  const { update, isLoading: isUpdating, reset: resetUpdate } = useCategoryUpdate()
 
   const handleDeleteOpenChange = (open: boolean): void => {
     setDeleteOpen(open)
@@ -69,6 +59,9 @@ export function CategoryRowActions({
       setDeleteOpen(false)
       resetDelete()
       onChanged()
+      toast.success('Category removed successfully.')
+    } else {
+      toast.error(response.error || 'Failed to remove category.')
     }
   }
 
@@ -79,6 +72,9 @@ export function CategoryRowActions({
       setEditOpen(false)
       resetUpdate()
       onChanged()
+      toast.success('Category updated successfully.')
+    } else {
+      toast.error(response.error || 'Failed to update category.')
     }
   }
 
@@ -129,13 +125,6 @@ export function CategoryRowActions({
             <DialogDescription>Modify category name and hierarchy.</DialogDescription>
           </DialogHeader>
 
-          {editError ? (
-            <Alert variant="destructive">
-              <AlertTitle>Unable to update category</AlertTitle>
-              <AlertDescription>{editError}</AlertDescription>
-            </Alert>
-          ) : null}
-
           <CategoryForm
             formId={`edit-category-form-${category.id}`}
             defaultValues={{
@@ -162,13 +151,6 @@ export function CategoryRowActions({
               subcategories or products.
             </DialogDescription>
           </DialogHeader>
-
-          {deleteError ? (
-            <Alert variant="destructive">
-              <AlertTitle>Unable to remove category</AlertTitle>
-              <AlertDescription>{deleteError}</AlertDescription>
-            </Alert>
-          ) : null}
 
           <DialogFooter>
             <DialogClose asChild>

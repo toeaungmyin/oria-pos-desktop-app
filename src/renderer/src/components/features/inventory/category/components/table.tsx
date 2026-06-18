@@ -1,7 +1,7 @@
 import * as React from 'react'
-import { FolderOpen, FolderPlus, LoaderCircle } from 'lucide-react'
+import { FolderOpen, FolderPlus } from 'lucide-react'
+import { toast } from 'sonner'
 
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { DataTable } from '@/components/ui/data-table'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -48,6 +48,12 @@ export function CategoriesTable({
 
   const [hasLoadedOnce, setHasLoadedOnce] = React.useState(false)
 
+  React.useEffect(() => {
+    if (error) {
+      toast.error(error || 'Unable to load categories')
+    }
+  }, [error])
+
   if (!isLoading && !error && !hasLoadedOnce) {
     setHasLoadedOnce(true)
   }
@@ -73,25 +79,10 @@ export function CategoriesTable({
     )
   }
 
-  if (error) {
-    return (
-      <Alert variant="destructive">
-        <AlertTitle>Unable to load categories</AlertTitle>
-        <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <span>{error}</span>
-          <Button variant="outline" size="sm" onClick={onChanged}>
-            <LoaderCircle className={isLoading ? 'animate-spin' : undefined} />
-            Try again
-          </Button>
-        </AlertDescription>
-      </Alert>
-    )
-  }
-
   return (
     <DataTable
       columns={columns}
-      data={categories}
+      data={error ? [] : categories}
       enableSearch
       searchPlaceholder="Search categories"
       searchQuery={searchQuery}
@@ -102,17 +93,27 @@ export function CategoriesTable({
       pagination={pagination}
       onPaginationChange={onPaginationChange}
       pageCount={Math.ceil(total / pagination.pageSize)}
-      emptyMessage="No categories match your search."
+      emptyMessage={error ? 'Failed to load categories.' : 'No categories match your search.'}
       emptyContent={
         <EmptyState
           className="rounded-none border-0 border-dashed bg-transparent py-10 shadow-none"
           icon={FolderOpen}
-          title="No categories yet"
-          description="Create your first category to group catalog items."
+          title={error ? 'Failed to load' : 'No categories yet'}
+          description={
+            error
+              ? 'An error occurred while fetching categories.'
+              : 'Create your first category to group catalog items.'
+          }
           action={
-            <Button size="sm" onClick={onAddTriggered}>
-              <FolderPlus />
-              Add category
+            <Button size="sm" onClick={error ? onChanged : onAddTriggered}>
+              {error ? (
+                'Try again'
+              ) : (
+                <>
+                  <FolderPlus />
+                  Add category
+                </>
+              )}
             </Button>
           }
         />

@@ -4,6 +4,8 @@ import { TanStackRouterDevtools } from '@tanstack/react-router-devtools'
 import { LoaderCircle } from 'lucide-react'
 
 import { useAuthStore } from '@/stores/auth-store'
+import { useSettingsStore } from '@/stores/settings-store'
+import { Toaster } from '@/components/ui/sonner'
 
 /** Routes reachable without an authenticated session. */
 const PUBLIC_ROUTES = new Set<string>(['/login'])
@@ -26,6 +28,7 @@ function AuthGate({ children }: { children: React.ReactNode }): React.ReactNode 
   const pathname = useRouterState({ select: (state) => state.location.pathname })
   const status = useAuthStore((state) => state.status)
   const bootstrap = useAuthStore((state) => state.bootstrap)
+  const bootstrapSettings = useSettingsStore((state) => state.bootstrap)
 
   const isPublicRoute = PUBLIC_ROUTES.has(pathname)
   const isAuthenticated = status === 'authenticated'
@@ -34,8 +37,10 @@ function AuthGate({ children }: { children: React.ReactNode }): React.ReactNode 
   React.useEffect(() => {
     if (status === 'idle') {
       void bootstrap()
+      void bootstrapSettings()
     }
-  }, [status, bootstrap])
+  }, [status, bootstrap, bootstrapSettings])
+
 
   React.useEffect(() => {
     if (isResolving) {
@@ -72,6 +77,7 @@ const RootLayout = (): React.ReactNode => {
       <AuthGate>
         <Outlet />
       </AuthGate>
+      <Toaster position="top-right" />
       <TanStackRouterDevtools initialIsOpen={false} position="bottom-right" />
     </>
   )

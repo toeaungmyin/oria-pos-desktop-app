@@ -69,6 +69,11 @@ import type {
   UpdateProductPayload,
   UpdateProductResponse
 } from '../product/types'
+import type {
+  GetSettingsResponse,
+  UpdateSettingsPayload,
+  UpdateSettingsResponse
+} from '../settings/types'
 
 /** Typed preload bridge surface exposed via contextBridge. */
 export type PreloadApi = {
@@ -117,5 +122,9 @@ export type PreloadApi = {
     store: (payload: StoreProductPayload) => Promise<StoreProductResponse>
     update: (payload: UpdateProductPayload) => Promise<UpdateProductResponse>
     delete: (payload: ProductShowPayload) => Promise<ProductDeleteResponse>
+  }
+  settings: {
+    get: () => Promise<GetSettingsResponse>
+    update: (payload: UpdateSettingsPayload) => Promise<UpdateSettingsResponse>
   }
 }

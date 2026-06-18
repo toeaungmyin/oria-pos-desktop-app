@@ -1,0 +1,47 @@
+[
+  {
+    "name": "Classic Coca-Cola",
+    "description": "330ml carbonated soft drink can.",
+    "status": "ACTIVE",
+    "tax_rate": 5.00,
+    "unit_of_measure": "pcs",
+    "categoryName": "Beverages",
+    "variants": [
+      {
+        "sku": "COKE-CAN-330",
+        "selling_price": 150000,
+        "cost_price": 100000
+      }
+    ]
+  },
+  {
+    "name": "Premium Mineral Water",
+    "description": "1L purified natural mineral drinking water.",
+    "status": "ACTIVE",
+    "tax_rate": 0.00,
+    "unit_of_measure": "pcs",
+    "categoryName": "Beverages",
+    "variants": [
+      {
+        "sku": "MINERAL-WAT-1L",
+        "selling_price": 80000,
+        "cost_price": 40000
+      }
+    ]
+  },
+  {
+    "name": "Potato Chips Spicy",
+    "description": "Crispy fried potato chips with hot chilli flavor.",
+    "status": "ACTIVE",
+    "tax_rate": 5.00,
+    "unit_of_measure": "pcs",
+    "categoryName": "Snacks",
+    "variants": [
+      {
+        "sku": "LAY-CHIP-SPICY",
+        "selling_price": 250000,
+        "cost_price": 180000
+      }
+    ]
+  }
+]

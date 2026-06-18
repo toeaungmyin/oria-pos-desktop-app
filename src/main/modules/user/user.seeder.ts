@@ -1,3 +1,4 @@
+import { is } from '@electron-toolkit/utils'
 import type { PrismaClient } from '../../../../generated/prisma/client'
 import { hashPassword } from '../../core/password'
 import { readSeedJson } from '../../core/utils/resource-loader'
@@ -11,12 +12,6 @@ export type SeedUserDefinition = {
   phone_number?: string | null
   roleNames: string[]
 }
-
-/**
- * The first entry in `users.data.json` is always the super-admin.
- * Fake / dev users start from index 1.
- */
-const FAKE_USERS_START_INDEX = 1
 
 /**
  * Looks up roles by name and creates/restores `UserRole` join records for
@@ -53,11 +48,6 @@ async function assignRoles(
  * Provisions a list of user definitions idempotently.
  * - Existing users (matched by username) are skipped; their roles are re-synced.
  * - New users are created with hashed passwords.
- *
- * @param prisma      - Active Prisma client.
- * @param definitions - Array of user definitions to provision.
- * @param label       - Label used in console output (e.g. "production" or "dev").
- * @returns           Number of newly created users.
  */
 async function provisionUsers(
   prisma: PrismaClient,
@@ -96,53 +86,44 @@ async function provisionUsers(
 }
 
 /**
- * Idempotently provisions the production seed users (index 0 = super-admin)
- * from `resources/seed-data/users.data.json`. Safe to run on first boot only
- * — guarded by `Settings.isDataSeeded` in the orchestrator.
- *
- * @param prisma - The active Prisma client passed down from the seed orchestrator.
+ * Idempotently provisions seed users:
+ * - Always provisions the Super Admin (configured via environment variable SUPERADMIN_PASSWORD).
+ * - Reads both users.seed.json and users.seed.dev.json, and conditionally seeds dev users.
  */
 export async function seedUsers(prisma: PrismaClient): Promise<void> {
-  const allDefinitions = readSeedJson<SeedUserDefinition[]>('seed-data/users.data.json')
-
-  // Production seed: only the super-admin (index 0).
-  const productionDefinitions = allDefinitions.slice(0, FAKE_USERS_START_INDEX)
-
-  const created = await provisionUsers(prisma, productionDefinitions, 'users')
-
-  if (created === 0) {
-    console.info('[seed] Default users already exist — roles re-synced.')
-  } else {
-    console.info('[seed] Default users seeded. Change the default password after first login.')
-  }
-}
-
-/**
- * Idempotently provisions **development-only** fake users (indices 1–N) from
- * `resources/seed-data/users.data.json`. Guarded by `Settings.isFakeDataSeeded`
- * so it only runs once per database lifecycle in dev, and is entirely skipped
- * in production.
- *
- * Never call this function in a production environment.
- *
- * @param prisma - The active Prisma client passed down from the seed orchestrator.
- */
-export async function seedFakeUsers(prisma: PrismaClient): Promise<void> {
-  const allDefinitions = readSeedJson<SeedUserDefinition[]>('seed-data/users.data.json')
-
-  // Dev-only fake users start after the production super-admin entry.
-  const fakeDefinitions = allDefinitions.slice(FAKE_USERS_START_INDEX)
-
-  if (fakeDefinitions.length === 0) {
-    console.info('[seed:dev] No fake users defined in users.data.json.')
-    return
+  // 1. Always seed the Super Admin user
+  const superAdminPassword = process.env.SUPERADMIN_PASSWORD || 'ChangeMe123!'
+  const superAdminDef: SeedUserDefinition = {
+    name: 'Super Admin',
+    username: 'superadmin',
+    password: superAdminPassword,
+    email: null,
+    phone_number: null,
+    roleNames: ['super-admin']
   }
 
-  const created = await provisionUsers(prisma, fakeDefinitions, 'dev')
-
-  if (created === 0) {
-    console.info('[seed:dev] Fake users already exist — roles re-synced.')
+  const superAdminCreated = await provisionUsers(prisma, [superAdminDef], 'production')
+  if (superAdminCreated > 0) {
+    console.info('[seed] Super Admin user created successfully.')
   } else {
-    console.info(`[seed:dev] Created ${created} fake user(s).`)
+    console.info('[seed] Super Admin user already exists — roles re-synced.')
+  }
+
+  // 2. Read both seed files
+  const prodDefinitions = readSeedJson<SeedUserDefinition[]>('seeds/users.seed.json')
+  const devDefinitions = readSeedJson<SeedUserDefinition[]>('seeds/users.seed.dev.json')
+
+  const definitions = [...prodDefinitions]
+  if (is.dev) {
+    definitions.push(...devDefinitions)
+  }
+
+  if (definitions.length > 0) {
+    const created = await provisionUsers(prisma, definitions, 'user-seeds')
+    if (created > 0) {
+      console.info(`[seed] Created ${created} user(s) from user seed lists.`)
+    } else {
+      console.info('[seed] User seed lists processed — roles re-synced.')
+    }
   }
 }

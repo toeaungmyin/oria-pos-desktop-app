@@ -1,9 +1,9 @@
 import * as React from 'react'
 import { Link } from '@tanstack/react-router'
 import { Copy, LoaderCircle, MoreHorizontal, SquarePen, Trash2 } from 'lucide-react'
+import { toast } from 'sonner'
 
 import type { RoleDTO } from '@shared/role/types'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import {
   Dialog,
@@ -32,7 +32,7 @@ type RoleRowActionsProps = {
 
 function RoleRowActions({ role, onChanged }: RoleRowActionsProps): React.ReactNode {
   const [deleteOpen, setDeleteOpen] = React.useState(false)
-  const { remove, error, isLoading, removingId, reset } = useRoleDelete()
+  const { remove, isLoading, removingId, reset } = useRoleDelete()
 
   const isRemoving = isLoading && removingId === role.id
 
@@ -50,6 +50,9 @@ function RoleRowActions({ role, onChanged }: RoleRowActionsProps): React.ReactNo
       setDeleteOpen(false)
       reset()
       onChanged()
+      toast.success('Role removed successfully.')
+    } else {
+      toast.error(response.error || 'Failed to remove role.')
     }
   }
 
@@ -98,13 +101,6 @@ function RoleRowActions({ role, onChanged }: RoleRowActionsProps): React.ReactNo
               permanently deleted. Users assigned this role may lose access.
             </DialogDescription>
           </DialogHeader>
-
-          {error ? (
-            <Alert variant="destructive">
-              <AlertTitle>Unable to remove role</AlertTitle>
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          ) : null}
 
           <DialogFooter>
             <DialogClose asChild>

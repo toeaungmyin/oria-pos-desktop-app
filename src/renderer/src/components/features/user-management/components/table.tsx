@@ -1,8 +1,8 @@
 import * as React from 'react'
 import { Link } from '@tanstack/react-router'
-import { LoaderCircle, UserPlus, Users } from 'lucide-react'
+import { UserPlus, Users } from 'lucide-react'
+import { toast } from 'sonner'
 
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { DataTable } from '@/components/ui/data-table'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -42,6 +42,12 @@ function UsersTable({
 }: UsersTableProps): React.ReactNode {
   const columns = React.useMemo(() => createUserColumns({ onUserRemoved: onChanged }), [onChanged])
 
+  React.useEffect(() => {
+    if (error) {
+      toast.error(error || 'Unable to load users')
+    }
+  }, [error])
+
   if (isLoading && users.length === 0) {
     return (
       <div className="space-y-4">
@@ -63,25 +69,10 @@ function UsersTable({
     )
   }
 
-  if (error) {
-    return (
-      <Alert variant="destructive">
-        <AlertTitle>Unable to load users</AlertTitle>
-        <AlertDescription className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <span>{error}</span>
-          <Button variant="outline" size="sm" onClick={onChanged}>
-            <LoaderCircle className={isLoading ? 'animate-spin' : undefined} />
-            Try again
-          </Button>
-        </AlertDescription>
-      </Alert>
-    )
-  }
-
   return (
     <DataTable
       columns={columns}
-      data={users}
+      data={error ? [] : users}
       enableSearch
       searchPlaceholder="Search users"
       searchQuery={searchQuery}
@@ -92,19 +83,23 @@ function UsersTable({
       pagination={pagination}
       onPaginationChange={onPaginationChange}
       pageCount={Math.ceil(total / pagination.pageSize)}
-      emptyMessage="No users match your search."
+      emptyMessage={error ? 'Failed to load users.' : 'No users match your search.'}
       emptyContent={
         <EmptyState
           className="rounded-none border-0 border-dashed bg-transparent py-10 shadow-none"
           icon={Users}
-          title="No users yet"
-          description="Create your first account to start building the team roster."
+          title={error ? 'Failed to load' : 'No users yet'}
+          description={error ? 'An error occurred while fetching users.' : 'Create your first account to start building the team roster.'}
           action={
-            <Button size="sm" asChild>
-              <Link to="/user-management/create">
-                <UserPlus />
-                Add user
-              </Link>
+            <Button size="sm" asChild={!error} onClick={error ? onChanged : undefined}>
+              {error ? (
+                'Try again'
+              ) : (
+                <Link to="/user-management/create">
+                  <UserPlus />
+                  Add user
+                </Link>
+              )}
             </Button>
           }
         />

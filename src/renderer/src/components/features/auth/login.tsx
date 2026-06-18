@@ -3,9 +3,9 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
 import { Controller, useForm } from 'react-hook-form'
 import { Eye, EyeOff, LoaderCircle } from 'lucide-react'
+import { toast } from 'sonner'
 
 import { loginFormSchema, type LoginFormValues } from '@shared/auth/schemas'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
@@ -25,7 +25,6 @@ function Login(): React.ReactNode {
   const navigate = useNavigate()
   const { login } = useAuth()
   const [showPassword, setShowPassword] = React.useState(false)
-  const [authError, setAuthError] = React.useState<string | null>(null)
   const [mfaUserId, setMfaUserId] = React.useState<string | null>(null)
   const [mfaCode, setMfaCode] = React.useState('')
   const [isVerifyingMfa, setIsVerifyingMfa] = React.useState(false)
@@ -38,7 +37,6 @@ function Login(): React.ReactNode {
   const isSubmitting = form.formState.isSubmitting
 
   const handleSubmit = async (values: LoginFormValues): Promise<void> => {
-    setAuthError(null)
     const result = await login(values)
 
     if (result.success) {
@@ -50,18 +48,17 @@ function Login(): React.ReactNode {
       return
     }
 
-    setAuthError(result.error)
+    toast.error(result.error || 'Unable to sign in')
   }
 
   const handleMfaSubmit = async (event: React.FormEvent): Promise<void> => {
     event.preventDefault()
     if (!mfaUserId) return
     if (mfaCode.length !== 6) {
-      setAuthError('Please enter a 6-digit code.')
+      toast.error('Please enter a 6-digit code.')
       return
     }
 
-    setAuthError(null)
     setIsVerifyingMfa(true)
 
     const result = await useAuthStore.getState().verifyMfaLogin(mfaUserId, mfaCode)
@@ -72,7 +69,7 @@ function Login(): React.ReactNode {
       return
     }
 
-    setAuthError(result.error)
+    toast.error(result.error || 'Unable to sign in')
   }
 
   return (
@@ -100,13 +97,6 @@ function Login(): React.ReactNode {
           <CardContent>
             {mfaUserId ? (
               <form onSubmit={handleMfaSubmit} className="flex flex-col gap-6" noValidate>
-                {authError ? (
-                  <Alert variant="destructive">
-                    <AlertTitle>Unable to sign in</AlertTitle>
-                    <AlertDescription>{authError}</AlertDescription>
-                  </Alert>
-                ) : null}
-
                 <FieldGroup className="gap-4">
                   <Field>
                     <FieldLabel htmlFor="login-mfa-code">MFA verification code</FieldLabel>
@@ -166,7 +156,6 @@ function Login(): React.ReactNode {
                     onClick={() => {
                       setMfaUserId(null)
                       setMfaCode('')
-                      setAuthError(null)
                     }}
                   >
                     Cancel
@@ -179,13 +168,6 @@ function Login(): React.ReactNode {
                 className="flex flex-col gap-6"
                 noValidate
               >
-                {authError ? (
-                  <Alert variant="destructive">
-                    <AlertTitle>Unable to sign in</AlertTitle>
-                    <AlertDescription>{authError}</AlertDescription>
-                  </Alert>
-                ) : null}
-
                 <FieldGroup className="gap-4">
                   <Controller
                     name="identifier"
@@ -248,7 +230,7 @@ function Login(): React.ReactNode {
                       <LoaderCircle className="animate-spin" />
                       Signing in
                     </>
-                  ) : (
+                    ) : (
                     'Sign in'
                   )}
                 </Button>

@@ -2,7 +2,6 @@ import * as React from 'react'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Controller, useForm } from 'react-hook-form'
 import {
-  CheckCircle2,
   Eye,
   EyeOff,
   LoaderCircle,
@@ -14,13 +13,13 @@ import {
 } from 'lucide-react'
 import { z } from 'zod'
 import { QRCodeSVG } from 'qrcode.react'
+import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/components/ui/input-otp'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import {
   Dialog,
   DialogContent,
@@ -69,8 +68,6 @@ export function MfaSetupCard(): React.ReactNode {
     qrCodeUrl: string
   } | null>(null)
 
-  const [mfaError, setMfaError] = React.useState<string | null>(null)
-  const [mfaSuccess, setMfaSuccess] = React.useState<string | null>(null)
   const [isSettingUpMfa, setIsSettingUpMfa] = React.useState(false)
   const [isDisablingMfa, setIsDisablingMfa] = React.useState(false)
 
@@ -85,28 +82,24 @@ export function MfaSetupCard(): React.ReactNode {
   })
 
   const handleStartMfaSetup = async (): Promise<void> => {
-    setMfaError(null)
-    setMfaSuccess(null)
     if (!token) return
     setIsSettingUpMfa(true)
 
     try {
       const response = await window.api.auth.generateMfaSecret({ token })
       if (!response.success) {
-        setMfaError(response.error ?? 'Failed to initiate MFA setup.')
+        toast.error(response.error ?? 'Failed to initiate MFA setup.')
       } else {
         setMfaSetupData(response.data)
       }
     } catch (err: unknown) {
-      setMfaError(err instanceof Error ? err.message : 'An unexpected error occurred.')
+      toast.error(err instanceof Error ? err.message : 'An unexpected error occurred.')
     } finally {
       setIsSettingUpMfa(false)
     }
   }
 
   const handleVerifyMfa = async (values: VerifyMfaFormValues): Promise<void> => {
-    setMfaError(null)
-    setMfaSuccess(null)
     if (!token || !mfaSetupData) return
 
     try {
@@ -117,21 +110,19 @@ export function MfaSetupCard(): React.ReactNode {
       })
 
       if (response.success) {
-        setMfaSuccess('Multi-Factor Authentication enabled successfully.')
+        toast.success('Multi-Factor Authentication enabled successfully.')
         setMfaSetupData(null)
         mfaForm.reset()
         await bootstrap() // refresh auth store state
       } else {
-        setMfaError(response.error ?? 'Verification failed. Please check the code.')
+        toast.error(response.error ?? 'Verification failed. Please check the code.')
       }
     } catch (err: unknown) {
-      setMfaError(err instanceof Error ? err.message : 'An unexpected error occurred.')
+      toast.error(err instanceof Error ? err.message : 'An unexpected error occurred.')
     }
   }
 
   const handleDisableMfa = async (values: DisableMfaFormValues): Promise<void> => {
-    setMfaError(null)
-    setMfaSuccess(null)
     if (!token) return
 
     try {
@@ -141,15 +132,15 @@ export function MfaSetupCard(): React.ReactNode {
       })
 
       if (response.success) {
-        setMfaSuccess('Multi-Factor Authentication disabled successfully.')
+        toast.success('Multi-Factor Authentication disabled successfully.')
         setIsDisablingMfa(false)
         disableMfaForm.reset()
         await bootstrap() // refresh auth store state
       } else {
-        setMfaError(response.error ?? 'Failed to verify password.')
+        toast.error(response.error ?? 'Failed to verify password.')
       }
     } catch (err: unknown) {
-      setMfaError(err instanceof Error ? err.message : 'An unexpected error occurred.')
+      toast.error(err instanceof Error ? err.message : 'An unexpected error occurred.')
     }
   }
 
@@ -179,22 +170,6 @@ export function MfaSetupCard(): React.ReactNode {
             </span>
           )}
         </div>
-
-        {mfaError ? (
-          <Alert variant="destructive" className="mb-4">
-            <ShieldAlert className="size-4" />
-            <AlertTitle>Setup error</AlertTitle>
-            <AlertDescription>{mfaError}</AlertDescription>
-          </Alert>
-        ) : null}
-
-        {mfaSuccess ? (
-          <Alert className="mb-4 border-success/20 bg-success/5 text-success">
-            <CheckCircle2 className="size-4 text-success" />
-            <AlertTitle>Success</AlertTitle>
-            <AlertDescription>{mfaSuccess}</AlertDescription>
-          </Alert>
-        ) : null}
 
         {/* MFA NOT ENABLED & NOT IN SETUP STATE */}
         {!user?.mfa_enabled && !mfaSetupData ? (

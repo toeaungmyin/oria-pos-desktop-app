@@ -3,6 +3,7 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
 import { Controller, useForm } from 'react-hook-form'
 import { Check, CheckCircle, Copy, Eye, EyeOff, LoaderCircle } from 'lucide-react'
+import { toast } from 'sonner'
 
 import {
   editUserFormSchema,
@@ -10,7 +11,6 @@ import {
   type EditUserFormValues
 } from '@shared/user/schemas'
 import type { UserDTO } from '@shared/user/types'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
@@ -76,7 +76,7 @@ type EditFormProps = {
 /** Form for editing an existing user account via the user module update API. */
 function EditForm({ user }: EditFormProps): React.ReactNode {
   const navigate = useNavigate()
-  const { update, error, isLoading, reset } = useUserUpdate()
+  const { update, isLoading, reset } = useUserUpdate()
   const [showPassword, setShowPassword] = React.useState(false)
   const [passwordCopied, setPasswordCopied] = React.useState(false)
   const copyResetTimeoutRef = React.useRef<number | null>(null)
@@ -159,7 +159,10 @@ function EditForm({ user }: EditFormProps): React.ReactNode {
     const response = await update(mapEditUserFormToUpdatePayload(user.id, values))
 
     if (response.success) {
+      toast.success('User updated successfully.')
       void navigate({ to: '/user-management' })
+    } else {
+      toast.error(response.error || 'Failed to update user.')
     }
   }
 
@@ -179,13 +182,6 @@ function EditForm({ user }: EditFormProps): React.ReactNode {
           className="flex flex-col gap-6"
           noValidate
         >
-          {error ? (
-            <Alert variant="destructive">
-              <AlertTitle>Unable to update user</AlertTitle>
-              <AlertDescription>{error}</AlertDescription>
-            </Alert>
-          ) : null}
-
           <FieldGroup className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Controller
               name="name"

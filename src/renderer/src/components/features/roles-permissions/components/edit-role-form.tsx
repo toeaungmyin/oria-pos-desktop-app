@@ -3,10 +3,10 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { useNavigate } from '@tanstack/react-router'
 import { Controller, useForm } from 'react-hook-form'
 import { LoaderCircle } from 'lucide-react'
+import { toast } from 'sonner'
 
 import { createRoleFormSchema, type CreateRoleFormValues } from '@shared/role/schemas'
 import type { RoleDTO } from '@shared/role/types'
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardFooter } from '@/components/ui/card'
 import { Field, FieldError, FieldGroup, FieldLabel } from '@/components/ui/field'
@@ -32,7 +32,7 @@ function toFormValues(role: RoleDTO): EditRoleFormValues {
 
 function EditRoleForm({ role }: EditRoleFormProps): React.ReactNode {
   const navigate = useNavigate()
-  const { update, error, isLoading, reset } = useRoleUpdate()
+  const { update, isLoading, reset } = useRoleUpdate()
   const { permissions, isLoading: permissionsLoading } = usePermissions()
 
   const form = useForm<EditRoleFormValues>({
@@ -70,20 +70,16 @@ function EditRoleForm({ role }: EditRoleFormProps): React.ReactNode {
     })
 
     if (response.success) {
+      toast.success('Role updated successfully.')
       void navigate({ to: '/roles-permissions' })
+    } else {
+      toast.error(response.error || 'Failed to update role.')
     }
   })
 
   return (
     <Card className="w-full">
       <CardContent className="pt-6">
-        {error ? (
-          <Alert variant="destructive" className="mb-6">
-            <AlertTitle>Unable to update role</AlertTitle>
-            <AlertDescription>{error}</AlertDescription>
-          </Alert>
-        ) : null}
-
         <form
           id="edit-role-form"
           className="flex flex-col gap-6"
