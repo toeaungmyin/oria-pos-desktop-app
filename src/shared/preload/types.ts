@@ -74,6 +74,63 @@ import type {
   UpdateSettingsPayload,
   UpdateSettingsResponse
 } from '../settings/types'
+import type {
+  LocationDeleteResponse,
+  LocationIndexPayload,
+  LocationIndexResponse,
+  LocationShowPayload,
+  LocationShowResponse,
+  StoreLocationPayload,
+  StoreLocationResponse,
+  UpdateLocationPayload,
+  UpdateLocationResponse
+} from '../location/types'
+import type {
+  GetStockLevelsPayload,
+  GetStockLevelsResponse,
+  AdjustStockPayload,
+  AdjustStockResponse,
+  UpdateReorderLevelPayload,
+  UpdateReorderLevelResponse
+} from '../stock/types'
+import type {
+  AdjustmentIndexPayload,
+  AdjustmentIndexResponse
+} from '../adjustment/types'
+import type {
+  TransferIndexPayload,
+  TransferIndexResponse,
+  TransferShowResponse,
+  StoreTransferPayload,
+  StoreTransferResponse,
+  UpdateTransferStatusPayload,
+  UpdateTransferStatusResponse
+} from '../transfer/types'
+
+import type {
+  SupplierIndexPayload,
+  SupplierIndexResponse,
+  SupplierShowPayload,
+  SupplierShowResponse,
+  StoreSupplierPayload,
+  StoreSupplierResponse,
+  UpdateSupplierPayload,
+  UpdateSupplierResponse,
+  SupplierDeleteResponse
+} from '../supplier/types'
+import type {
+  PurchaseOrderIndexPayload,
+  PurchaseOrderIndexResponse,
+  PurchaseOrderShowPayload,
+  PurchaseOrderShowResponse,
+  StorePurchaseOrderPayload,
+  StorePurchaseOrderResponse,
+  UpdatePurchaseOrderStatusPayload,
+  UpdatePurchaseOrderStatusResponse,
+  ReceivePurchaseOrderItemsPayload,
+  ReceivePurchaseOrderItemsResponse,
+  PurchaseOrderDeleteResponse
+} from '../purchase-order/types'
 
 /** Typed preload bridge surface exposed via contextBridge. */
 export type PreloadApi = {
@@ -126,5 +183,41 @@ export type PreloadApi = {
   settings: {
     get: () => Promise<GetSettingsResponse>
     update: (payload: UpdateSettingsPayload) => Promise<UpdateSettingsResponse>
+  }
+  location: {
+    index: (payload?: LocationIndexPayload) => Promise<LocationIndexResponse>
+    show: (payload: LocationShowPayload) => Promise<LocationShowResponse>
+    store: (payload: StoreLocationPayload) => Promise<StoreLocationResponse>
+    update: (payload: UpdateLocationPayload) => Promise<UpdateLocationResponse>
+    delete: (payload: LocationShowPayload) => Promise<LocationDeleteResponse>
+  }
+  stock: {
+    getLevels: (payload: GetStockLevelsPayload) => Promise<GetStockLevelsResponse>
+    adjust: (payload: AdjustStockPayload) => Promise<AdjustStockResponse>
+    updateReorderLevel: (payload: UpdateReorderLevelPayload) => Promise<UpdateReorderLevelResponse>
+  }
+  adjustment: {
+    index: (payload: AdjustmentIndexPayload) => Promise<AdjustmentIndexResponse>
+  }
+  transfer: {
+    index: (payload: TransferIndexPayload) => Promise<TransferIndexResponse>
+    show: (payload: { id: string }) => Promise<TransferShowResponse>
+    store: (payload: StoreTransferPayload) => Promise<StoreTransferResponse>
+    updateStatus: (payload: UpdateTransferStatusPayload) => Promise<UpdateTransferStatusResponse>
+  }
+  supplier: {
+    index: (payload: SupplierIndexPayload) => Promise<SupplierIndexResponse>
+    show: (payload: SupplierShowPayload) => Promise<SupplierShowResponse>
+    store: (payload: StoreSupplierPayload) => Promise<StoreSupplierResponse>
+    update: (payload: UpdateSupplierPayload) => Promise<UpdateSupplierResponse>
+    delete: (payload: SupplierShowPayload) => Promise<SupplierDeleteResponse>
+  }
+  purchaseOrder: {
+    index: (payload: PurchaseOrderIndexPayload) => Promise<PurchaseOrderIndexResponse>
+    show: (payload: PurchaseOrderShowPayload) => Promise<PurchaseOrderShowResponse>
+    store: (payload: StorePurchaseOrderPayload) => Promise<StorePurchaseOrderResponse>
+    updateStatus: (payload: UpdatePurchaseOrderStatusPayload) => Promise<UpdatePurchaseOrderStatusResponse>
+    receiveItems: (payload: ReceivePurchaseOrderItemsPayload) => Promise<ReceivePurchaseOrderItemsResponse>
+    delete: (payload: PurchaseOrderShowPayload) => Promise<PurchaseOrderDeleteResponse>
   }
 }

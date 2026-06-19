@@ -26,6 +26,24 @@ import { ProductService } from './modules/product/product.service'
 import { registerSettingsIpc } from './modules/settings/settings.ipc'
 import { PrismaSettingsRepository } from './modules/settings/settings.repository'
 import { SettingsService } from './modules/settings/settings.service'
+import { registerLocationIpc } from './modules/location/location.ipc'
+import { PrismaLocationRepository } from './modules/location/location.repository'
+import { LocationService } from './modules/location/location.service'
+import { registerStockIpc } from './modules/stock/stock.ipc'
+import { PrismaStockRepository } from './modules/stock/stock.repository'
+import { StockService } from './modules/stock/stock.service'
+import { registerAdjustmentIpc } from './modules/adjustment/adjustment.ipc'
+import { PrismaAdjustmentRepository } from './modules/adjustment/adjustment.repository'
+import { AdjustmentService } from './modules/adjustment/adjustment.service'
+import { registerTransferIpc } from './modules/transfer/transfer.ipc'
+import { PrismaTransferRepository } from './modules/transfer/transfer.repository'
+import { TransferService } from './modules/transfer/transfer.service'
+import { registerSupplierIpc } from './modules/supplier/supplier.ipc'
+import { PrismaSupplierRepository } from './modules/supplier/supplier.repository'
+import { SupplierService } from './modules/supplier/supplier.service'
+import { registerPurchaseOrderIpc } from './modules/purchase-order/purchase-order.ipc'
+import { PrismaPurchaseOrderRepository } from './modules/purchase-order/purchase-order.repository'
+import { PurchaseOrderService } from './modules/purchase-order/purchase-order.service'
 import { runSeeders } from './seed'
 
 function createWindow(): void {
@@ -81,6 +99,24 @@ async function bootstrapBackend(): Promise<void> {
 
   const settingsService = new SettingsService(new PrismaSettingsRepository())
   registerSettingsIpc(settingsService)
+
+  const locationService = new LocationService(new PrismaLocationRepository())
+  registerLocationIpc(locationService)
+
+  const stockService = new StockService(new PrismaStockRepository())
+  registerStockIpc(stockService)
+
+  const adjustmentService = new AdjustmentService(new PrismaAdjustmentRepository())
+  registerAdjustmentIpc(adjustmentService)
+
+  const transferService = new TransferService(new PrismaTransferRepository())
+  registerTransferIpc(transferService)
+
+  const supplierService = new SupplierService(new PrismaSupplierRepository())
+  registerSupplierIpc(supplierService)
+
+  const purchaseOrderService = new PurchaseOrderService(new PrismaPurchaseOrderRepository())
+  registerPurchaseOrderIpc(purchaseOrderService)
 }
 
 app.whenReady().then(async () => {

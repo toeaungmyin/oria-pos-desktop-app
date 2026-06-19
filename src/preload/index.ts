@@ -48,6 +48,44 @@ import {
   SETTINGS_IPC_CHANNELS,
   type UpdateSettingsPayload
 } from '@shared/settings/types'
+import {
+  LOCATION_IPC_CHANNELS,
+  type LocationIndexPayload,
+  type LocationShowPayload,
+  type StoreLocationPayload,
+  type UpdateLocationPayload
+} from '@shared/location/types'
+import {
+  STOCK_IPC_CHANNELS,
+  type GetStockLevelsPayload,
+  type AdjustStockPayload,
+  type UpdateReorderLevelPayload
+} from '@shared/stock/types'
+import {
+  ADJUSTMENT_IPC_CHANNELS,
+  type AdjustmentIndexPayload
+} from '@shared/adjustment/types'
+import {
+  TRANSFER_IPC_CHANNELS,
+  type TransferIndexPayload,
+  type StoreTransferPayload,
+  type UpdateTransferStatusPayload
+} from '@shared/transfer/types'
+import {
+  SUPPLIER_IPC_CHANNELS,
+  type SupplierIndexPayload,
+  type SupplierShowPayload,
+  type StoreSupplierPayload,
+  type UpdateSupplierPayload
+} from '@shared/supplier/types'
+import {
+  PURCHASE_ORDER_IPC_CHANNELS,
+  type PurchaseOrderIndexPayload,
+  type PurchaseOrderShowPayload,
+  type StorePurchaseOrderPayload,
+  type UpdatePurchaseOrderStatusPayload,
+  type ReceivePurchaseOrderItemsPayload
+} from '@shared/purchase-order/types'
 import type { PreloadApi } from '@shared/preload/types'
 
 const api: PreloadApi = {
@@ -119,6 +157,65 @@ const api: PreloadApi = {
     get: () => ipcRenderer.invoke(SETTINGS_IPC_CHANNELS.GET),
     update: (payload: UpdateSettingsPayload) =>
       ipcRenderer.invoke(SETTINGS_IPC_CHANNELS.UPDATE, payload)
+  },
+  location: {
+    index: (payload?: LocationIndexPayload) =>
+      ipcRenderer.invoke(LOCATION_IPC_CHANNELS.INDEX, payload),
+    show: (payload: LocationShowPayload) => ipcRenderer.invoke(LOCATION_IPC_CHANNELS.SHOW, payload),
+    store: (payload: StoreLocationPayload) =>
+      ipcRenderer.invoke(LOCATION_IPC_CHANNELS.STORE, payload),
+    update: (payload: UpdateLocationPayload) =>
+      ipcRenderer.invoke(LOCATION_IPC_CHANNELS.UPDATE, payload),
+    delete: (payload: LocationShowPayload) =>
+      ipcRenderer.invoke(LOCATION_IPC_CHANNELS.DELETE, payload)
+  },
+  stock: {
+    getLevels: (payload: GetStockLevelsPayload) =>
+      ipcRenderer.invoke(STOCK_IPC_CHANNELS.GET_LEVELS, payload),
+    adjust: (payload: AdjustStockPayload) =>
+      ipcRenderer.invoke(STOCK_IPC_CHANNELS.ADJUST, payload),
+    updateReorderLevel: (payload: UpdateReorderLevelPayload) =>
+      ipcRenderer.invoke(STOCK_IPC_CHANNELS.UPDATE_REORDER_LEVEL, payload)
+  },
+  adjustment: {
+    index: (payload: AdjustmentIndexPayload) =>
+      ipcRenderer.invoke(ADJUSTMENT_IPC_CHANNELS.INDEX, payload)
+  },
+  transfer: {
+    index: (payload: TransferIndexPayload) =>
+      ipcRenderer.invoke(TRANSFER_IPC_CHANNELS.INDEX, payload),
+    show: (payload: { id: string }) =>
+      ipcRenderer.invoke(TRANSFER_IPC_CHANNELS.SHOW, payload),
+    store: (payload: StoreTransferPayload) =>
+      ipcRenderer.invoke(TRANSFER_IPC_CHANNELS.STORE, payload),
+    updateStatus: (payload: UpdateTransferStatusPayload) =>
+      ipcRenderer.invoke(TRANSFER_IPC_CHANNELS.UPDATE_STATUS, payload)
+  },
+  supplier: {
+    index: (payload: SupplierIndexPayload) =>
+      ipcRenderer.invoke(SUPPLIER_IPC_CHANNELS.INDEX, payload),
+    show: (payload: SupplierShowPayload) =>
+      ipcRenderer.invoke(SUPPLIER_IPC_CHANNELS.SHOW, payload),
+    store: (payload: StoreSupplierPayload) =>
+      ipcRenderer.invoke(SUPPLIER_IPC_CHANNELS.STORE, payload),
+    update: (payload: UpdateSupplierPayload) =>
+      ipcRenderer.invoke(SUPPLIER_IPC_CHANNELS.UPDATE, payload),
+    delete: (payload: SupplierShowPayload) =>
+      ipcRenderer.invoke(SUPPLIER_IPC_CHANNELS.DELETE, payload)
+  },
+  purchaseOrder: {
+    index: (payload: PurchaseOrderIndexPayload) =>
+      ipcRenderer.invoke(PURCHASE_ORDER_IPC_CHANNELS.INDEX, payload),
+    show: (payload: PurchaseOrderShowPayload) =>
+      ipcRenderer.invoke(PURCHASE_ORDER_IPC_CHANNELS.SHOW, payload),
+    store: (payload: StorePurchaseOrderPayload) =>
+      ipcRenderer.invoke(PURCHASE_ORDER_IPC_CHANNELS.STORE, payload),
+    updateStatus: (payload: UpdatePurchaseOrderStatusPayload) =>
+      ipcRenderer.invoke(PURCHASE_ORDER_IPC_CHANNELS.UPDATE_STATUS, payload),
+    receiveItems: (payload: ReceivePurchaseOrderItemsPayload) =>
+      ipcRenderer.invoke(PURCHASE_ORDER_IPC_CHANNELS.RECEIVE_ITEMS, payload),
+    delete: (payload: PurchaseOrderShowPayload) =>
+      ipcRenderer.invoke(PURCHASE_ORDER_IPC_CHANNELS.DELETE, payload)
   }
 }
 

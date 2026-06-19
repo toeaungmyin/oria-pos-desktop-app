@@ -19,7 +19,7 @@ function Switch({ className, ...props }: React.ComponentProps<typeof SwitchPrimi
       <SwitchPrimitive.Thumb
         data-slot="switch-thumb"
         className={cn(
-          'pointer-events-none block size-3.5 rounded-4xl bg-primary shadow-sm transition-transform duration-150 ease-fluent',
+          'pointer-events-none block size-3.5 rounded-4xl bg-zinc-600 shadow-sm transition-transform duration-150 ease-fluent',
           'translate-x-0.5 data-[state=checked]:translate-x-[1.375rem] data-[state=checked]:bg-primary-foreground'
         )}
       />

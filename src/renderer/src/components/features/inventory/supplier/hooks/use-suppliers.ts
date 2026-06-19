@@ -1,0 +1,99 @@
+import { useCallback, useEffect, useState } from 'react'
+import type { SupplierDTO, SupplierIndexPayload } from '@shared/supplier/types'
+
+type UseSuppliersState = {
+  suppliers: SupplierDTO[]
+  total: number
+  page: number
+  pageSize: number
+  error: string | null
+  isLoading: boolean
+}
+
+/** Loads supplier list through the preload IPC bridge. */
+export function useSuppliers(options?: SupplierIndexPayload): {
+  suppliers: SupplierDTO[]
+  total: number
+  page: number
+  pageSize: number
+  error: string | null
+  isLoading: boolean
+  refresh: () => Promise<void>
+} {
+  const search = options?.search
+  const page = options?.page ?? 1
+  const pageSize = options?.pageSize ?? 10
+  const sortBy = options?.sortBy
+  const sortOrder = options?.sortOrder
+
+  const [state, setState] = useState<UseSuppliersState>({
+    suppliers: [],
+    total: 0,
+    page,
+    pageSize,
+    error: null,
+    isLoading: true
+  })
+
+  const refresh = useCallback(async () => {
+    setState((prev) => ({ ...prev, isLoading: true, error: null }))
+
+    try {
+      if (!window.api?.supplier?.index) {
+        throw new Error(
+          'Supplier API is unavailable. Restart the app to reload the preload bridge (window.api.supplier.index).'
+        )
+      }
+
+      const response = await window.api.supplier.index({
+        search,
+        page,
+        pageSize,
+        sortBy,
+        sortOrder
+      })
+
+      if (response.success) {
+        setState({
+          suppliers: response.data.suppliers,
+          total: response.data.total,
+          page: response.data.page,
+          pageSize: response.data.pageSize,
+          error: null,
+          isLoading: false
+        })
+      } else {
+        setState({
+          suppliers: [],
+          total: 0,
+          page,
+          pageSize,
+          error: response.error,
+          isLoading: false
+        })
+      }
+    } catch (error) {
+      const message =
+        error instanceof Error
+          ? error.message
+          : 'An unexpected error occurred while loading suppliers.'
+      setState({
+        suppliers: [],
+        total: 0,
+        page,
+        pageSize,
+        error: message,
+        isLoading: false
+      })
+    }
+  }, [search, page, pageSize, sortBy, sortOrder])
+
+  useEffect(() => {
+    void refresh()
+  }, [refresh])
+
+  return {
+    ...state,
+    refresh
+  }
+}
